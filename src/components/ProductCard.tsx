@@ -1,0 +1,130 @@
+import { Heart, Eye, Star, Share2, Plus } from 'lucide-react';
+import type { Product } from '../types';
+
+interface ProductCardProps {
+    product: Product;
+    isWishlisted?: boolean;
+    onToggleWishlist?: (productId: string) => void;
+    onAddToCart?: (product: Product) => void;
+    onQuickView?: (product: Product) => void;
+}
+
+export default function ProductCard({
+    product,
+    isWishlisted = false,
+    onToggleWishlist,
+    onAddToCart,
+    onQuickView,
+}: ProductCardProps) {
+    const discountedPrice = product.discount
+        ? product.price * (1 - product.discount / 100)
+        : product.price;
+
+    return (
+        <div className="group relative bg-white rounded-[2.5rem] border border-gray-50 transition-all duration-700 hover:shadow-premium hover:-translate-y-2 flex flex-col h-full overflow-hidden">
+            {/* Top Bar: Badges & Wishlist */}
+            <div className="absolute top-6 left-6 right-6 z-10 flex items-center justify-between pointer-events-none">
+                <div className="flex flex-col gap-2">
+                    {product.discount && (
+                        <span className="px-3 py-1.5 rounded-full bg-accent-500 text-white text-[10px] font-black shadow-lg animate-reveal">
+                            -{product.discount}%
+                        </span>
+                    )}
+                    {!product.inStock && (
+                        <span className="px-3 py-1.5 rounded-full bg-gray-900 text-white text-[10px] font-black shadow-lg">
+                            SOLD OUT
+                        </span>
+                    )}
+                </div>
+                <button
+                    onClick={() => onToggleWishlist?.(product.id)}
+                    className="pointer-events-auto w-10 h-10 rounded-full glass flex items-center justify-center text-gray-400 hover:text-red-500 hover:scale-110 active:scale-90 transition-all shadow-sm"
+                >
+                    <Heart
+                        size={18}
+                        className={isWishlisted ? 'fill-red-500 text-red-500' : ''}
+                    />
+                </button>
+            </div>
+
+            {/* Image Area */}
+            <div className="relative p-6 pt-10">
+                <div className="aspect-[4/5] rounded-[2rem] bg-gray-50/50 overflow-hidden group/img relative">
+                    <img
+                        src={product.image || 'https://via.placeholder.com/400x500?text=Product'}
+                        alt={product.name}
+                        className="w-full h-full object-contain p-4 group-hover/img:scale-110 transition-transform duration-1000 ease-out"
+                    />
+
+                    {/* Hover Overlay Actions */}
+                    <div className="absolute inset-0 bg-primary-600/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center gap-3">
+                        <button
+                            onClick={() => onQuickView?.(product)}
+                            className="w-12 h-12 rounded-2xl bg-white text-gray-900 shadow-xl flex items-center justify-center translate-y-4 group-hover:translate-y-0 transition-all duration-500 hover:bg-gray-900 hover:text-white"
+                        >
+                            <Eye size={20} />
+                        </button>
+                        <button
+                            onClick={() => {/* Share logic */ }}
+                            className="w-12 h-12 rounded-2xl bg-white text-gray-900 shadow-xl flex items-center justify-center translate-y-4 group-hover:translate-y-0 transition-all duration-500 delay-75 hover:bg-gray-900 hover:text-white"
+                        >
+                            <Share2 size={20} />
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {/* Product Meta */}
+            <div className="p-8 pt-2 flex flex-col flex-1">
+                <div className="mb-4">
+                    <p className="text-[10px] font-black text-primary-500 uppercase tracking-[0.2em] mb-2">
+                        {product.category || 'Collection'}
+                    </p>
+                    <h3 className="text-lg font-black text-gray-900 line-clamp-2 leading-tight group-hover:text-primary-600 transition-colors">
+                        {product.name}
+                    </h3>
+                </div>
+
+                <div className="mt-auto">
+                    <div className="flex items-center gap-2 mb-6">
+                        <div className="flex gap-0.5">
+                            {[1, 2, 3, 4, 5].map(i => (
+                                <Star
+                                    key={i}
+                                    size={12}
+                                    className={i <= (product.rating || 0) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-200'}
+                                />
+                            ))}
+                        </div>
+                        <span className="text-[10px] font-bold text-gray-400">
+                            ({product.reviews || 0})
+                        </span>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                        <div className="flex flex-col">
+                            {product.discount && (
+                                <span className="text-xs text-gray-400 line-through font-bold">
+                                    ₹{product.price.toLocaleString()}
+                                </span>
+                            )}
+                            <span className="text-2xl font-black text-gray-900">
+                                ₹{discountedPrice.toLocaleString()}
+                            </span>
+                        </div>
+
+                        <button
+                            onClick={() => onAddToCart?.(product)}
+                            disabled={!product.inStock}
+                            className="relative group/add w-14 h-14 rounded-2xl bg-gray-900 text-white flex items-center justify-center overflow-hidden transition-all hover:bg-primary-600 active:scale-95 disabled:opacity-30 disabled:grayscale"
+                        >
+                            <div className="absolute inset-0 bg-primary-500 translate-y-full group-hover/add:translate-y-0 transition-transform duration-300"></div>
+                            <Plus size={24} className="relative z-10" />
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
