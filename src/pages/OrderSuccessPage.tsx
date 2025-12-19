@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { CheckCircle, Home, ShoppingBag, ArrowRight } from 'lucide-react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import Confetti from '../components/Confetti';
 
 export default function OrderSuccessPage() {
     const orderNumber = `GRB-${Math.floor(Math.random() * 900000) + 100000}`;
@@ -11,7 +12,7 @@ export default function OrderSuccessPage() {
             <Header cartItemCount={0} />
 
             <main className="flex-1 flex items-center justify-center p-6">
-                <div className="max-w-xl w-full text-center">
+                <div className="max-w-xl w-full text-center relative z-10">
                     <div className="mb-8 inline-flex items-center justify-center h-40 w-40 rounded-full bg-white shadow-2xl animate-float relative">
                         <CheckCircle size={80} className="text-green-500 relative z-10" />
                         <div className="absolute inset-0 bg-green-100 rounded-full animate-ping opacity-20"></div>
@@ -56,6 +57,7 @@ export default function OrderSuccessPage() {
             </main>
 
             <Footer />
+            <Confetti />
         </div>
     );
 }

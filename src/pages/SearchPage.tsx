@@ -14,6 +14,7 @@ import ShoppingCart from "../components/ShoppingCart";
 import Footer from "../components/Footer";
 import ToastContainer from "../components/Toast";
 import ProductQuickView from "../components/ProductQuickView";
+import CategoryBar from "../components/CategoryBar";
 
 export default function SearchPage() {
     const [searchParams] = useSearchParams();
@@ -111,52 +112,54 @@ export default function SearchPage() {
                 onCartClick={cartModal.open}
             />
 
-            <main className="mx-auto max-w-7xl px-6 py-12">
+            <CategoryBar />
+
+            <main className="container mx-auto px-4 py-6 md:py-8">
                 {/* Breadcrumbs */}
-                <nav className="mb-8 flex items-center gap-2 text-sm font-bold text-gray-400">
+                <nav className="mb-6 flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wide">
                     <Link to="/" className="hover:text-primary-600 transition-colors">
-                        <HomeIcon size={16} />
+                        <HomeIcon size={14} />
                     </Link>
-                    <ChevronRight size={14} />
-                    <span className="text-gray-900">Search Results</span>
+                    <ChevronRight size={12} />
+                    <span className="text-gray-900">Search</span>
                 </nav>
 
                 {/* Header */}
-                <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
                     <div>
-                        <span className="mb-2 block text-sm font-black uppercase tracking-widest text-primary-500">
-                            Discovery
+                        <span className="mb-1 block text-xs font-black uppercase tracking-widest text-primary-500">
+                            Search Results
                         </span>
-                        <h1 className="text-4xl font-black tracking-tight text-gray-900 md:text-5xl">
-                            {query ? `Results for "${query}"` : 'All Products'}
+                        <h1 className="text-2xl font-black tracking-tight text-gray-900 md:text-3xl">
+                            {query ? `"${query}"` : 'All Products'}
                         </h1>
                     </div>
-                    <p className="text-sm font-bold text-gray-400">
-                        {products.length} {products.length === 1 ? 'PRODUCT' : 'PRODUCTS'} FOUND
+                    <p className="text-xs font-bold text-gray-400">
+                        {products.length} {products.length === 1 ? 'ITEM' : 'ITEMS'}
                     </p>
                 </div>
 
                 {loading ? (
-                    <div className="py-32 text-center">
-                        <div className="mb-4 h-16 w-16 animate-spin rounded-full border-4 border-primary-200 border-t-primary-600 mx-auto"></div>
-                        <p className="text-lg font-bold text-gray-600">Searching...</p>
+                    <div className="py-20 text-center">
+                        <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-primary-200 border-t-primary-600 mx-auto"></div>
+                        <p className="text-sm font-bold text-gray-600">Searching...</p>
                     </div>
                 ) : products.length === 0 ? (
-                    <div className="py-32 text-center bg-white rounded-[40px] shadow-sm border border-gray-100/50 animate-fade-in">
-                        <div className="mx-auto mb-6 h-20 w-20 rounded-full bg-gray-50 flex items-center justify-center text-gray-300">
-                            <Search size={40} />
+                    <div className="py-20 text-center bg-white rounded-3xl border border-gray-100">
+                        <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-gray-50 flex items-center justify-center text-gray-300">
+                            <Search size={32} />
                         </div>
-                        <h3 className="mb-2 text-xl font-bold text-gray-900">No results found</h3>
-                        <p className="text-gray-500 max-w-xs mx-auto">We couldn't find anything matching "{query}". Try different keywords or browse our categories.</p>
+                        <h3 className="mb-2 text-lg font-bold text-gray-900">No results found</h3>
+                        <p className="text-sm text-gray-500 max-w-xs mx-auto mb-6">We couldn't find anything matching "{query}".</p>
                         <Link
                             to="/"
-                            className="mt-8 inline-flex items-center gap-2 text-primary-600 font-bold hover:underline"
+                            className="inline-flex items-center gap-1 text-primary-600 font-bold text-sm uppercase tracking-wide hover:underline"
                         >
-                            Back to Home <ChevronRight size={16} />
+                            Back to Home <ChevronRight size={14} />
                         </Link>
                     </div>
                 ) : (
-                    <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
                         {products.map((product) => (
                             <ProductCard
                                 key={product.id}

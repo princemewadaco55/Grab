@@ -12,9 +12,13 @@ import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import SearchPage from "./pages/SearchPage";
 
+import ScrollToTop from "./components/ScrollToTop";
+import MobileNav from "./components/MobileNav";
+
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/category/:categoryName" element={<CategoryPage />} />
@@ -29,6 +33,7 @@ export default function App() {
         <Route path="/search" element={<SearchPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      <MobileNav />
     </BrowserRouter>
   );
 }

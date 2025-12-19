@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { supabase } from '../supabase';
 import { useToast } from '../hooks/useToast';
@@ -15,26 +15,73 @@ export default function SignupPage() {
     const navigate = useNavigate();
     const { toasts, addToast, removeToast } = useToast();
 
+    const [status, setStatus] = useState<{ type: 'error' | 'success' | 'info'; message: string } | null>(null);
+
+    // Check connection on mount
+    useEffect(() => {
+        const checkConnection = async () => {
+            try {
+                // Attempt a simple query to check connection
+                const { error } = await supabase.from('products').select('count', { count: 'exact', head: true });
+                if (error) {
+                    console.error("Supabase connection check failed:", error);
+                    setStatus({ type: 'error', message: `Database Connection Error: ${error.message}. Please check your internet or configuration.` });
+                } else {
+                    console.log("Supabase connection confirmed.");
+                }
+            } catch (err: any) {
+                setStatus({ type: 'error', message: `Network Error: ${err.message}` });
+            }
+        };
+        checkConnection();
+    }, []); // Empty dependency array means this runs once on mount
+
     const handleSignup = async (e: React.FormEvent) => {
         e.preventDefault();
+        console.log("Signup started for:", email); // DEBUG
         setLoading(true);
+        setStatus(null); // Clear previous status
 
-        const { error } = await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-                data: {
-                    full_name: fullName,
+        try {
+            const { data, error } = await supabase.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: {
+                        full_name: fullName,
+                    },
                 },
-            },
-        });
+            });
 
-        if (error) {
-            addToast(error.message, 'error');
+            console.log("Supabase response:", { data, error }); // DEBUG
+
+            if (error) {
+                console.error("Signup error:", error);
+
+                // Detailed Error Handling
+                if (error.message.includes('rate limit')) {
+                    setStatus({ type: 'error', message: "⚠️ Rate Limit Exceeded: You are trying too fast. Please wait 15 minutes or use a different email (e.g. user+test1@gmail.com)." });
+                } else if (error.message.includes('security purposes')) {
+                    setStatus({ type: 'error', message: "🛑 Security Block: Please try a different email provider or IP." });
+                } else {
+                    setStatus({ type: 'error', message: `❌ Sign Up Failed: ${error.message}` });
+                }
+            } else {
+                console.log("Signup success!");
+                // Check if user is actually created or if confirm is needed
+                if (data.user && !data.session) {
+                    setStatus({ type: 'success', message: "✨ Account Created! Please CHECK YOUR EMAIL to verify your account before logging in." });
+                } else {
+                    setStatus({ type: 'success', message: "✨ Account Created! Redirecting..." });
+                    addToast('Account created!', 'success');
+                    setTimeout(() => navigate('/login'), 2000);
+                }
+            }
+        } catch (err: any) {
+            console.error("Unexpected error:", err);
+            setStatus({ type: 'error', message: `💥 System Error: ${err.message}` });
+        } finally {
             setLoading(false);
-        } else {
-            addToast('Account created! Please check your email.', 'success');
-            setTimeout(() => navigate('/login'), 2000);
         }
     };
 
@@ -55,11 +102,20 @@ export default function SignupPage() {
                                 <p className="text-gray-500 font-medium">Start your premium journey today</p>
                             </div>
 
+                            {status && (
+                                <div className={`mb-8 p-5 rounded-2xl border-2 text-sm font-bold animate-fade-in flex items-center justify-center text-center leading-relaxed shadow-sm ${status.type === 'error'
+                                    ? 'bg-red-50 border-red-100 text-red-600'
+                                    : 'bg-green-50 border-green-100 text-green-600'
+                                    }`}>
+                                    {status.message}
+                                </div>
+                            )}
+
                             <form onSubmit={handleSignup} className="space-y-6">
                                 <div className="space-y-2">
                                     <label className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 ml-1">Full Name</label>
                                     <div className="relative group">
-                                        <User size={20} className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
+                                        <User size={20} className={`absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-all duration-300 ${fullName ? 'opacity-0 scale-75' : 'opacity-100 scale-100'}`} />
                                         <input
                                             type="text"
                                             required
@@ -74,7 +130,7 @@ export default function SignupPage() {
                                 <div className="space-y-2">
                                     <label className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 ml-1">Email Address</label>
                                     <div className="relative group">
-                                        <Mail size={20} className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
+                                        <Mail size={20} className={`absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-all duration-300 ${email ? 'opacity-0 scale-75' : 'opacity-100 scale-100'}`} />
                                         <input
                                             type="email"
                                             required
@@ -89,7 +145,7 @@ export default function SignupPage() {
                                 <div className="space-y-2">
                                     <label className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 ml-1">Password</label>
                                     <div className="relative group">
-                                        <Lock size={20} className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
+                                        <Lock size={20} className={`absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-all duration-300 ${password ? 'opacity-0 scale-75' : 'opacity-100 scale-100'}`} />
                                         <input
                                             type="password"
                                             required
@@ -122,7 +178,7 @@ export default function SignupPage() {
                                 <span className="relative px-4 bg-white/0 text-[10px] font-black uppercase tracking-widest text-gray-300">Or Join With</span>
                             </div>
 
-                            <button className="w-full py-4 rounded-2xl border-2 border-gray-100 text-gray-600 font-black text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-3 hover:bg-gray-50 transition-all active:scale-95 mb-10">
+                            <button className="w-full py-4 rounded-2xl border-2 border-gray-100 text-gray-600 font-black text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-3 hover:bg-gray-50 transition-all active:scale-95 mb-10 hover:border-gray-200">
                                 <Github size={20} />
                                 Github
                             </button>
@@ -133,11 +189,17 @@ export default function SignupPage() {
                             </p>
                         </div>
                     </div>
+
+                    <div className="mt-8 flex justify-center gap-6 text-[10px] font-black uppercase tracking-widest text-gray-400">
+                        <Link to="/privacy" className="hover:text-gray-600">Privacy Policy</Link>
+                        <span>•</span>
+                        <Link to="/terms" className="hover:text-gray-600">Terms of Service</Link>
+                    </div>
                 </div>
             </main>
 
             <Footer />
             <ToastContainer toasts={toasts} onRemove={removeToast} />
-        </div>
+        </div >
     );
 }

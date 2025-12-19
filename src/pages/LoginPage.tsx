@@ -53,7 +53,7 @@ export default function LoginPage() {
                                 <div className="space-y-2">
                                     <label className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 ml-1">Email Address</label>
                                     <div className="relative group">
-                                        <Mail size={20} className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
+                                        <Mail size={20} className={`absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-all duration-300 ${email ? 'opacity-0 scale-75' : 'opacity-100 scale-100'}`} />
                                         <input
                                             type="email"
                                             required
@@ -71,7 +71,7 @@ export default function LoginPage() {
                                         <Link to="/forgot-password" title="Forgot Password" className="text-[10px] font-black uppercase tracking-[0.2em] text-primary-500 hover:text-primary-600">Forgot?</Link>
                                     </div>
                                     <div className="relative group">
-                                        <Lock size={20} className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
+                                        <Lock size={20} className={`absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-all duration-300 ${password ? 'opacity-0 scale-75' : 'opacity-100 scale-100'}`} />
                                         <input
                                             type="password"
                                             required

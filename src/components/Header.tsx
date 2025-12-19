@@ -23,7 +23,7 @@ export default function Header({
 
     useEffect(() => {
         const handleScroll = () => {
-            setIsScrolled(window.scrollY > 20);
+            setIsScrolled(window.scrollY > 10);
         };
         window.addEventListener('scroll', handleScroll);
 
@@ -55,26 +55,26 @@ export default function Header({
 
     return (
         <header
-            className={`sticky top-0 z-50 transition-all duration-500 ${isScrolled ? 'py-2' : 'py-4'
+            className={`sticky top-0 z-40 transition-all duration-500 ease-in-out ${isScrolled ? 'py-2' : 'py-4'
                 }`}
         >
             <div className="mx-auto max-w-7xl px-4 sm:px-6">
-                <div className={`relative flex items-center justify-between rounded-[2rem] px-6 py-3 transition-all duration-500 ${isScrolled
-                    ? 'glass-morphism shadow-premium'
-                    : 'bg-white/40 backdrop-blur-sm border border-white/20'
+                <div className={`relative flex items-center justify-between rounded-[2.5rem] px-6 py-3 transition-all duration-500 ${isScrolled
+                    ? 'bg-white/80 backdrop-blur-2xl shadow-premium border border-white/40' // Enhanced Glass
+                    : 'bg-white/30 backdrop-blur-md border border-white/20'
                     }`}>
                     {/* Logo */}
-                    <Link to="/" className="flex items-center group relative z-10">
-                        <div className="flex items-center justify-center h-10 w-10 rounded-xl bg-gradient-to-br from-primary-600 to-primary-400 text-white shadow-lg mr-3 group-hover:rotate-12 transition-transform">
+                    <Link to="/" className="flex items-center group relative z-10 p-1">
+                        <div className="flex items-center justify-center h-10 w-10 rounded-2xl bg-gradient-to-br from-gray-900 to-gray-700 text-white shadow-lg mr-3 group-hover:rotate-12 transition-transform duration-500">
                             <ShoppingBag size={20} />
                         </div>
-                        <h1 className="text-2xl font-black bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent hidden sm:block">
+                        <h1 className="text-2xl font-black bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent hidden sm:block tracking-tight">
                             Grab
                         </h1>
                     </Link>
 
                     {/* Desktop Navigation */}
-                    <nav className="hidden lg:flex items-center gap-3">
+                    <nav className="hidden lg:flex items-center gap-2">
                         {navLinks.map((link) => {
                             const Icon = link.icon;
                             const isActive = location.pathname === link.path;
@@ -82,15 +82,12 @@ export default function Header({
                                 <Link
                                     key={link.path}
                                     to={link.path}
-                                    className={`group flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold transition-all duration-300 border-2 ${isActive
-                                        ? 'bg-primary-50 border-primary-100 text-primary-600 shadow-sm'
-                                        : 'bg-white/50 border-transparent text-gray-500 hover:text-primary-500 hover:bg-white hover:border-gray-100 hover:shadow-md active:scale-95'
+                                    className={`group flex items-center gap-2 px-5 py-2.5 rounded-2xl text-sm font-bold transition-all duration-300 border border-transparent ${isActive
+                                        ? 'bg-gray-900 text-white shadow-lg'
+                                        : 'text-gray-500 hover:text-gray-900 hover:bg-white hover:shadow-md'
                                         }`}
                                 >
-                                    <div className={`p-1.5 rounded-lg transition-colors ${isActive ? 'bg-primary-100 text-primary-600' : 'bg-gray-100 text-gray-400 group-hover:bg-primary-50 group-hover:text-primary-500'
-                                        }`}>
-                                        <Icon size={14} />
-                                    </div>
+                                    <Icon size={16} className={isActive ? 'text-primary-300' : 'group-hover:text-primary-600 transition-colors'} />
                                     <span className="whitespace-nowrap">{link.name}</span>
                                 </Link>
                             );
@@ -100,61 +97,62 @@ export default function Header({
                     {/* Search Bar - Desktop */}
                     <form
                         onSubmit={handleSearch}
-                        className="hidden md:flex max-w-[280px] lg:max-w-xs flex-1 items-center px-4"
+                        className="hidden md:flex max-w-[240px] lg:max-w-xs flex-1 items-center px-4"
                     >
                         <div className="relative w-full group">
                             <Search
-                                size={16}
-                                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors"
+                                size={18}
+                                className={`absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-all duration-300 ${searchQuery ? 'opacity-0 scale-75' : 'opacity-100 scale-100'}`}
                             />
                             <input
                                 type="text"
-                                placeholder="Search products..."
+                                placeholder="Search..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full rounded-2xl bg-gray-100/50 py-2.5 pl-11 pr-4 text-sm font-medium outline-none transition-all focus:bg-white focus:ring-4 focus:ring-primary-100 border border-transparent focus:border-primary-200"
+                                className="w-full rounded-2xl bg-white/50 border border-transparent hover:parent-bg-white py-2.5 pl-11 pr-4 text-sm font-bold outline-none transition-all focus:bg-white focus:ring-4 focus:ring-gray-100 focus:border-gray-200 placeholder:text-gray-400 shadow-sm hover:shadow-md"
                             />
                         </div>
                     </form>
 
                     {/* Actions */}
-                    <div className="flex items-center gap-2 relative z-10">
+                    <div className="flex items-center gap-1.5 relative z-10">
                         {/* Wishlist */}
                         <button
                             onClick={onWishlistClick || (() => navigate('/wishlist'))}
-                            className="p-2.5 rounded-xl text-gray-500 hover:text-red-500 hover:bg-red-50 transition-all active:scale-90"
+                            className="p-3 rounded-full hover:bg-white hover:shadow-md text-gray-500 hover:text-red-500 transition-all active:scale-95"
                             aria-label="Wishlist"
                         >
                             <Heart size={20} />
                         </button>
 
-                        {/* Cart */}
-                        <button
-                            onClick={onCartClick}
-                            className="relative p-2.5 rounded-xl text-gray-500 hover:text-primary-600 hover:bg-primary-50 transition-all active:scale-90"
-                            aria-label="Shopping cart"
-                        >
-                            <ShoppingCart size={20} />
-                            {cartItemCount > 0 && (
-                                <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-accent-500 text-[10px] font-black text-white ring-2 ring-white">
-                                    {cartItemCount > 9 ? '9+' : cartItemCount}
-                                </span>
-                            )}
-                        </button>
+                        {/* Desktop Only Actions which are covered by Bottom Nav on Mobile */}
+                        <div className="hidden md:flex items-center gap-1.5">
+                            <button
+                                onClick={onCartClick}
+                                className="relative p-3 rounded-full hover:bg-white hover:shadow-md text-gray-500 hover:text-primary-600 transition-all active:scale-95"
+                                aria-label="Shopping cart"
+                            >
+                                <ShoppingCart size={20} />
+                                {cartItemCount > 0 && (
+                                    <span className="absolute top-0 right-0 flex h-5 w-5 items-center justify-center rounded-full bg-gray-900 text-[10px] font-black text-white ring-2 ring-white animate-bounce-subtle">
+                                        {cartItemCount > 9 ? '9+' : cartItemCount}
+                                    </span>
+                                )}
+                            </button>
 
-                        {/* User Dashboard */}
-                        <Link
-                            to="/dashboard"
-                            className="p-2.5 rounded-xl text-gray-500 hover:text-primary-600 hover:bg-primary-50 transition-all active:scale-90"
-                            aria-label="User account"
-                        >
-                            <User size={20} />
-                        </Link>
+                            <Link
+                                to="/dashboard"
+                                className="p-3 rounded-full hover:bg-white hover:shadow-md text-gray-500 hover:text-primary-600 transition-all active:scale-95"
+                                aria-label="User account"
+                            >
+                                <User size={20} />
+                            </Link>
+                        </div>
 
-                        {/* Mobile Menu Toggle */}
+                        {/* Mobile Menu (Categories & More) */}
                         <button
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                            className="lg:hidden p-2.5 rounded-xl text-gray-500 hover:bg-gray-100 transition-all active:scale-90"
+                            className="lg:hidden p-3 rounded-full hover:bg-white hover:shadow-md text-gray-500 transition-all active:scale-95"
                             aria-label="Menu"
                         >
                             {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -164,32 +162,47 @@ export default function Header({
             </div>
 
             {/* Mobile Menu */}
-            <div className={`fixed inset-x-0 top-0 z-[-1] transition-all duration-500 ease-spring ${mobileMenuOpen ? 'translate-y-0 opacity-100 h-screen' : '-translate-y-full opacity-0'
+            <div className={`fixed inset-x-0 top-0 z-[-1] transition-all duration-500 cubic-bezier(0.4, 0, 0.2, 1) ${mobileMenuOpen ? 'translate-y-0 opacity-100 h-screen' : '-translate-y-full opacity-0'
                 }`}>
-                <div className="bg-white pt-24 px-6 pb-12 shadow-2xl rounded-b-[3rem]">
-                    <nav className="flex flex-col gap-2">
+                <div className="bg-white/95 backdrop-blur-3xl pt-28 px-6 pb-24 h-full flex flex-col">
+                    {/* Mobile Search */}
+                    <form onSubmit={handleSearch} className="mb-8">
+                        <div className="relative">
+                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                            <input
+                                type="text"
+                                placeholder="What are you looking for?"
+                                className="w-full bg-gray-50 border-2 border-transparent focus:border-primary-500 focus:bg-white h-14 rounded-2xl pl-12 pr-4 font-bold outline-none transition-all"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                            />
+                        </div>
+                    </form>
+
+                    <nav className="flex flex-col gap-3">
+                        <p className="text-xs font-black uppercase tracking-widest text-gray-400 mb-2">Categories</p>
                         {navLinks.map((link, idx) => {
                             const Icon = link.icon;
                             return (
                                 <Link
                                     key={link.path}
                                     to={link.path}
-                                    className="flex items-center gap-4 p-4 rounded-2xl text-lg font-bold text-gray-700 hover:bg-gray-50 hover:text-primary-600 transition-all"
+                                    className="flex items-center gap-4 p-4 rounded-3xl bg-gray-50 border border-transparent hover:border-gray-200 hover:shadow-lg transition-all active:scale-98"
                                     onClick={() => setMobileMenuOpen(false)}
                                     style={{ transitionDelay: `${idx * 50}ms` }}
                                 >
-                                    <div className="p-2 bg-gray-100 rounded-xl text-gray-400 group-hover:text-primary-500 group-hover:bg-primary-50 transition-colors">
+                                    <div className="p-3 bg-white rounded-2xl text-primary-600 shadow-sm">
                                         <Icon size={20} />
                                     </div>
-                                    {link.name}
+                                    <span className="text-lg font-bold text-gray-800">{link.name}</span>
                                 </Link>
                             );
                         })}
 
-                        <div className="mt-8 pt-8 border-t border-gray-100">
+                        <div className="mt-8 border-t border-gray-100 pt-8">
                             <Link
                                 to={isLoggedIn ? "/profile" : "/login"}
-                                className="btn-premium flex items-center justify-center"
+                                className="w-full gradient-primary p-5 rounded-3xl text-white font-black flex items-center justify-center shadow-xl active:scale-95 transition-transform"
                                 onClick={() => setMobileMenuOpen(false)}
                             >
                                 {isLoggedIn ? 'Manage Account' : 'Login / Signup'}
@@ -197,10 +210,6 @@ export default function Header({
                         </div>
                     </nav>
                 </div>
-                <div
-                    className="absolute inset-x-0 bottom-0 top-[400px] bg-black/20 backdrop-blur-sm"
-                    onClick={() => setMobileMenuOpen(false)}
-                ></div>
             </div>
         </header>
     );

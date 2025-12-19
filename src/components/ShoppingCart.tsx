@@ -30,7 +30,7 @@ export default function ShoppingCart({
             ></div>
 
             {/* Cart Panel */}
-            <div className="fixed right-0 top-0 z-50 h-full w-full max-w-md bg-white shadow-2xl animate-slide-in-right">
+            <div className="fixed right-0 top-0 z-50 h-[100dvh] w-full max-w-md bg-white shadow-2xl animate-slide-in-right">
                 <div className="flex h-full flex-col">
                     {/* Header */}
                     <div className="flex items-center justify-between border-b px-6 py-4">
@@ -54,9 +54,15 @@ export default function ShoppingCart({
                                 <h3 className="mb-2 text-lg font-semibold text-gray-900">
                                     Your cart is empty
                                 </h3>
-                                <p className="text-sm text-gray-500">
-                                    Add some products to get started!
+                                <p className="text-sm text-gray-500 mb-8 max-w-[200px] mx-auto">
+                                    Looks like you haven't added anything to your cart yet.
                                 </p>
+                                <button
+                                    onClick={onClose}
+                                    className="btn-ripple px-8 py-3 rounded-2xl bg-gray-900 text-white font-black text-xs uppercase tracking-widest shadow-lg hover:bg-gray-800 transition-all active:scale-95"
+                                >
+                                    Start Shopping
+                                </button>
                             </div>
                         ) : (
                             <div className="space-y-4">

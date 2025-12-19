@@ -65,7 +65,7 @@ export default function Testimonials() {
                     {testimonials.map((testimonial, index) => (
                         <div
                             key={testimonial.id}
-                            className={`group rounded-2xl bg-white p-6 shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-xl animate-fade-in ${index === activeIndex ? 'ring-2 ring-primary-500' : ''
+                            className={`group flex h-full flex-col rounded-2xl bg-white p-6 shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-xl animate-fade-in ${index === activeIndex ? 'ring-2 ring-primary-500' : ''
                                 }`}
                             style={{ animationDelay: `${index * 0.1}s` }}
                         >
@@ -90,12 +90,12 @@ export default function Testimonials() {
                             </div>
 
                             {/* Comment */}
-                            <p className="mb-4 text-sm leading-relaxed text-gray-700">
+                            <p className="mb-4 flex-grow text-sm leading-relaxed text-gray-700">
                                 "{testimonial.comment}"
                             </p>
 
                             {/* User Info */}
-                            <div className="flex items-center gap-3 border-t pt-4">
+                            <div className="mt-auto flex items-center gap-3 border-t pt-4">
                                 <img
                                     src={testimonial.avatar}
                                     alt={testimonial.name}

@@ -13,6 +13,7 @@ import ShoppingCart from "../components/ShoppingCart";
 import Footer from "../components/Footer";
 import ToastContainer from "../components/Toast";
 import ProductQuickView from "../components/ProductQuickView";
+import CategoryBar from "../components/CategoryBar";
 import { ChevronRight, Home as HomeIcon } from "lucide-react";
 
 export default function CategoryPage() {
@@ -34,12 +35,10 @@ export default function CategoryPage() {
         'Home & Living': '/images/products/home-living.png',
     };
 
-    // Normalize category name from URL (e.g., 'home-living' to 'Home & Living')
+    // Normalize category name from URL
     const formattedCategory = categoryName
         ? categoryName.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
         : '';
-
-    // Special case for &
     const displayCategory = formattedCategory === 'Home Living' ? 'Home & Living' : formattedCategory;
 
     useEffect(() => {
@@ -68,7 +67,6 @@ export default function CategoryPage() {
                 };
             });
 
-            // Filter by category
             const filtered = enhancedProducts.filter(p =>
                 p.category?.toLowerCase() === displayCategory.toLowerCase() ||
                 (displayCategory === 'Electronics' && p.category === 'Electronics') ||
@@ -76,7 +74,6 @@ export default function CategoryPage() {
                 (displayCategory === 'Groceries' && p.category === 'Groceries') ||
                 (displayCategory === 'Home & Living' && p.category === 'Home & Living')
             );
-
             setProducts(filtered);
         }
     };
@@ -114,27 +111,29 @@ export default function CategoryPage() {
 
     if (loading) {
         return (
-            <div className="flex h-screen items-center justify-center bg-mesh">
+            <div className="flex h-screen items-center justify-center bg-gray-50">
                 <div className="text-center">
-                    <div className="mb-4 h-16 w-16 animate-spin rounded-full border-4 border-primary-200 border-t-primary-600 mx-auto shadow-glow"></div>
-                    <p className="text-lg font-bold text-primary-900">Loading {displayCategory}...</p>
+                    <div className="mb-4 h-16 w-16 animate-spin rounded-full border-4 border-primary-200 border-t-primary-600 mx-auto"></div>
+                    <p className="text-lg font-bold text-gray-900">Loading {displayCategory}...</p>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gray-50/50">
+        <div className="min-h-screen bg-gray-50">
             <Header
                 cartItemCount={itemCount}
                 onCartClick={cartModal.open}
             />
 
+            <CategoryBar />
+
             {/* Breadcrumbs */}
-            <div className="bg-white border-b border-gray-100/50">
-                <div className="mx-auto max-w-7xl px-6 py-4">
-                    <nav className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-gray-400">
-                        <Link to="/" className="flex items-center gap-1 transition-colors hover:text-primary-600">
+            <div className="bg-white border-b border-gray-100">
+                <div className="container mx-auto px-4 py-3">
+                    <nav className="flex items-center gap-2 text-xs font-bold uppercase text-gray-400">
+                        <Link to="/" className="flex items-center gap-1 hover:text-primary-600">
                             <HomeIcon size={14} />
                             <span>Home</span>
                         </Link>
@@ -144,45 +143,44 @@ export default function CategoryPage() {
                 </div>
             </div>
 
-            {/* Category Hero */}
-            <section className="bg-mesh border-b border-gray-100/50 py-16 text-gray-900 md:py-24">
-                <div className="mx-auto max-w-7xl px-6">
-                    <div className="max-w-2xl">
-                        <span className="mb-4 block text-xs font-black uppercase tracking-widest text-primary-500">
+            {/* Category Banner */}
+            <section className="bg-gray-100 py-8 md:py-10">
+                <div className="container mx-auto px-4">
+                    <div className="max-w-3xl">
+                        <span className="mb-2 block text-[10px] font-black uppercase tracking-widest text-primary-500">
                             Premium Collection
                         </span>
-                        <h1 className="mb-6 text-5xl font-black tracking-tight md:text-7xl leading-tight">
+                        <h1 className="mb-3 text-3xl font-black tracking-tight md:text-5xl text-gray-900">
                             {displayCategory}
                         </h1>
-                        <p className="text-lg text-gray-600 leading-relaxed font-medium">
-                            Discover our premium selection of {displayCategory.toLowerCase()} products.
-                            High quality, great prices, and fast delivery.
+                        <p className="text-sm md:text-base text-gray-600 font-medium max-w-xl">
+                            Discover our premium selection of {displayCategory.toLowerCase()} products. High quality, great prices.
                         </p>
                     </div>
                 </div>
             </section>
 
             {/* Products Grid */}
-            <section className="py-16 md:py-28">
-                <div className="mx-auto max-w-7xl px-6">
-                    <div className="mb-12 flex items-center justify-between">
-                        <h2 className="text-2xl font-black text-gray-900 uppercase tracking-tight">
-                            Explore {displayCategory}
+            <section className="py-8 bg-white min-h-[50vh]">
+                <div className="container mx-auto px-4">
+                    <div className="mb-6 flex items-center justify-between">
+                        <h2 className="text-lg font-bold text-gray-900">
+                            All Products
                         </h2>
-                        <p className="text-sm font-bold text-gray-400">
-                            {products.length} PRODUCTS FOUND
+                        <p className="text-xs font-bold text-gray-400">
+                            {products.length} ITEMS
                         </p>
                     </div>
 
                     {products.length === 0 ? (
-                        <div className="py-32 text-center bg-white rounded-[40px] shadow-sm border border-gray-100/50">
-                            <p className="text-lg font-bold text-gray-400">No products found in this category yet.</p>
-                            <Link to="/" className="mt-6 inline-block text-primary-600 font-black text-sm uppercase tracking-widest hover:underline">
+                        <div className="py-20 text-center bg-gray-50 rounded-3xl border border-gray-100">
+                            <p className="text-lg font-bold text-gray-400">No products found here.</p>
+                            <Link to="/" className="mt-4 inline-block text-primary-600 font-bold text-sm hover:underline">
                                 Back to Home
                             </Link>
                         </div>
                     ) : (
-                        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                        <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
                             {products.map((product) => (
                                 <ProductCard
                                     key={product.id}

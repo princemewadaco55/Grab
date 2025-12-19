@@ -166,10 +166,12 @@ export default function CheckoutPage() {
                                             </div>
                                         </div>
                                     </div>
-                                    <button onClick={() => setStep('payment')} className="mt-12 group btn-ripple w-full gradient-primary py-5 rounded-2xl text-white font-black text-xs uppercase tracking-widest shadow-xl flex items-center justify-center gap-2">
-                                        Continue to Payment
-                                        <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                                    </button>
+                                    <div className="sticky bottom-0 -mx-8 -mb-8 p-8 bg-white/95 backdrop-blur-sm border-t border-gray-100 rounded-b-[32px] mt-8">
+                                        <button onClick={() => setStep('payment')} className="group btn-ripple w-full gradient-primary py-5 rounded-2xl text-white font-black text-xs uppercase tracking-widest shadow-xl flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95">
+                                            Continue to Payment
+                                            <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                                        </button>
+                                    </div>
                                 </div>
                             )}
 
@@ -216,9 +218,9 @@ export default function CheckoutPage() {
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="mt-12 flex gap-4">
+                                    <div className="sticky bottom-0 -mx-8 -mb-8 p-8 bg-white/95 backdrop-blur-sm border-t border-gray-100 rounded-b-[32px] mt-8 flex gap-4">
                                         <button onClick={() => setStep('shipping')} className="px-8 py-5 rounded-2xl border-2 border-gray-100 text-gray-500 font-black text-xs uppercase tracking-widest hover:bg-gray-50 transition-all">Back</button>
-                                        <button onClick={() => setStep('review')} className="flex-1 group btn-ripple gradient-primary py-5 rounded-2xl text-white font-black text-xs uppercase tracking-widest shadow-xl flex items-center justify-center gap-2">
+                                        <button onClick={() => setStep('review')} className="flex-1 group btn-ripple gradient-primary py-5 rounded-2xl text-white font-black text-xs uppercase tracking-widest shadow-xl flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95">
                                             Review Order
                                             <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
                                         </button>
@@ -267,12 +269,12 @@ export default function CheckoutPage() {
                                         </div>
                                     </div>
 
-                                    <div className="mt-12 flex gap-4">
+                                    <div className="sticky bottom-0 -mx-8 -mb-8 p-8 bg-white/95 backdrop-blur-sm border-t border-gray-100 rounded-b-[32px] mt-8 flex gap-4">
                                         <button onClick={() => setStep('payment')} className="px-8 py-5 rounded-2xl border-2 border-gray-100 text-gray-500 font-black text-xs uppercase tracking-widest hover:bg-gray-50 transition-all">Back</button>
                                         <button
                                             onClick={handlePlaceOrder}
                                             disabled={loading}
-                                            className="flex-1 btn-ripple gradient-primary py-5 rounded-2xl text-white font-black text-xs uppercase tracking-widest shadow-xl disabled:opacity-50"
+                                            className="flex-1 btn-ripple gradient-primary py-5 rounded-2xl text-white font-black text-xs uppercase tracking-widest shadow-xl disabled:opacity-50 transition-all hover:scale-[1.02] active:scale-95"
                                         >
                                             {loading ? 'Processing...' : 'Place Order Now'}
                                         </button>
@@ -316,11 +318,11 @@ export default function CheckoutPage() {
                             </div>
                         </div>
                     </div>
-                </div>
-            </main>
+                </div >
+            </main >
 
             <Footer />
             <ToastContainer toasts={toasts} onRemove={removeToast} />
-        </div>
+        </div >
     );
 }

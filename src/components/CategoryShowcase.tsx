@@ -38,8 +38,8 @@ export default function CategoryShowcase({ onCategoryClick }: CategoryShowcasePr
                     </p>
                 </div>
 
-                {/* Category Grid */}
-                <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
+                {/* Category Grid / Slider */}
+                <div className="flex overflow-x-auto snap-x snap-mandatory gap-6 pb-8 -mx-6 px-6 md:grid md:grid-cols-4 md:gap-6 md:pb-0 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                     {categories.map((category, index) => {
                         const Icon = category.icon;
                         const content = (
@@ -48,7 +48,7 @@ export default function CategoryShowcase({ onCategoryClick }: CategoryShowcasePr
                                     <Icon size={32} strokeWidth={1.5} />
                                 </div>
                                 <div className="text-center">
-                                    <h3 className="text-base font-black text-gray-900 mb-1 group-hover:text-primary-600 transition-colors">
+                                    <h3 className="text-base font-black text-gray-900 mb-1 group-hover:text-primary-600 transition-colors whitespace-nowrap">
                                         {category.name}
                                     </h3>
                                     <div className="flex items-center justify-center gap-1 text-[10px] font-bold text-gray-400 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
@@ -59,7 +59,8 @@ export default function CategoryShowcase({ onCategoryClick }: CategoryShowcasePr
                             </div>
                         );
 
-                        const className = "group relative overflow-hidden rounded-[2.5rem] bg-white p-8 border border-gray-50 transition-all duration-500 hover:shadow-premium animate-reveal h-[240px]";
+                        // Card Classes
+                        const className = "group relative overflow-hidden rounded-[2.5rem] bg-white p-8 border border-gray-50 transition-all duration-500 hover:shadow-premium animate-reveal h-[240px] min-w-[200px] md:min-w-0 flex-shrink-0 snap-center";
 
                         if (onCategoryClick) {
                             return (
