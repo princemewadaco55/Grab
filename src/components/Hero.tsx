@@ -1,4 +1,5 @@
 import { ShieldCheck, Zap } from 'lucide-react';
+import { Link } from 'react-router';
 
 export default function Hero() {
     return (
@@ -29,12 +30,18 @@ export default function Hero() {
                         </p>
 
                         <div className="flex gap-4">
-                            <button className="btn-premium px-8 py-3 bg-white text-gray-900 hover:bg-gray-100 border-none shadow-lg">
+                            <Link
+                                to="/category/fashion"
+                                className="btn-premium px-8 py-3 bg-white text-gray-900 hover:bg-gray-100 border-none shadow-lg inline-block text-center"
+                            >
                                 Shop Now
-                            </button>
-                            <button className="px-8 py-3 rounded-2xl font-bold bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 transition-all">
+                            </Link>
+                            <Link
+                                to="/search?q=deals"
+                                className="px-8 py-3 rounded-2xl font-bold bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 transition-all inline-block text-center"
+                            >
                                 View Deals
-                            </button>
+                            </Link>
                         </div>
                     </div>
 

@@ -1,5 +1,6 @@
 import { Heart, Eye, Star, Plus } from 'lucide-react';
 import type { Product } from '../types';
+import { Link } from 'react-router';
 
 interface ProductCardProps {
     product: Product;
@@ -37,7 +38,11 @@ export default function ProductCard({
                     )}
                 </div>
                 <button
-                    onClick={() => onToggleWishlist?.(product.id)}
+                    onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        onToggleWishlist?.(product.id);
+                    }}
                     className="pointer-events-auto w-10 h-10 rounded-full bg-white/80 backdrop-blur-md flex items-center justify-center text-gray-400 hover:text-red-500 hover:scale-110 active:scale-90 transition-all shadow-sm border border-white/50"
                 >
                     <Heart
@@ -47,8 +52,8 @@ export default function ProductCard({
                 </button>
             </div>
 
-            {/* Image Area */}
-            <div className="relative p-5 pt-8">
+            {/* Image Area - Link to Details */}
+            <Link to={`/product/${product.id}`} className="relative p-5 pt-8 block">
                 <div className="aspect-[4/5] rounded-[2rem] bg-gray-50 overflow-hidden group/img relative">
                     <img
                         src={product.image || 'https://via.placeholder.com/400x500?text=Product'}
@@ -59,7 +64,11 @@ export default function ProductCard({
                     {/* Hover Overlay Actions */}
                     <div className="absolute inset-0 bg-gray-900/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-3 backdrop-blur-[2px]">
                         <button
-                            onClick={() => onQuickView?.(product)}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                onQuickView?.(product);
+                            }}
                             className="w-12 h-12 rounded-2xl bg-white text-gray-900 shadow-xl flex items-center justify-center translate-y-4 group-hover:translate-y-0 transition-all duration-500 hover:bg-gray-900 hover:text-white"
                             title="Quick View"
                         >
@@ -67,7 +76,7 @@ export default function ProductCard({
                         </button>
                     </div>
                 </div>
-            </div>
+            </Link>
 
             {/* Product Meta */}
             <div className="px-6 pb-6 pt-2 flex flex-col flex-1">
@@ -75,12 +84,14 @@ export default function ProductCard({
                     <p className="text-[10px] font-black text-primary-500 uppercase tracking-[0.2em] mb-2 pl-1">
                         {product.category || 'Collection'}
                     </p>
-                    <h3
-                        className="text-lg font-bold text-gray-900 line-clamp-2 leading-tight group-hover:text-primary-600 transition-colors"
-                        title={product.name}
-                    >
-                        {product.name}
-                    </h3>
+                    <Link to={`/product/${product.id}`} className="block">
+                        <h3
+                            className="text-lg font-bold text-gray-900 line-clamp-2 leading-tight group-hover:text-primary-600 transition-colors"
+                            title={product.name}
+                        >
+                            {product.name}
+                        </h3>
+                    </Link>
                 </div>
 
                 <div className="mt-auto">
