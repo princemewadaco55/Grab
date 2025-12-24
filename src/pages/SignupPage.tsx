@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { supabase } from '../supabase';
 import { useToast } from '../hooks/useToast';
-import { Mail, Lock, User, UserPlus, Github } from 'lucide-react';
+import { Mail, Lock, User, UserPlus, Github, ShoppingBag, Shield, Truck } from 'lucide-react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import ToastContainer from '../components/Toast';
@@ -11,17 +11,28 @@ export default function SignupPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [fullName, setFullName] = useState('');
+    const [role, setRole] = useState<'customer' | 'admin' | 'delivery'>('customer');
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
     const { toasts, addToast, removeToast } = useToast();
 
     const [status, setStatus] = useState<{ type: 'error' | 'success' | 'info'; message: string } | null>(null);
 
-    // Check connection on mount
+    // Check connection and session on mount
     useEffect(() => {
-        const checkConnection = async () => {
+        const checkSessionAndConnection = async () => {
+            // 1. Check Session
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+                const role = session.user.user_metadata.role || 'customer';
+                if (role === 'admin') navigate('/admin');
+                else if (role === 'delivery') navigate('/delivery');
+                else navigate('/dashboard');
+                return;
+            }
+
+            // 2. Check Connection
             try {
-                // Attempt a simple query to check connection
                 const { error } = await supabase.from('products').select('count', { count: 'exact', head: true });
                 if (error) {
                     console.error("Supabase connection check failed:", error);
@@ -33,8 +44,8 @@ export default function SignupPage() {
                 setStatus({ type: 'error', message: `Network Error: ${err.message}` });
             }
         };
-        checkConnection();
-    }, []); // Empty dependency array means this runs once on mount
+        checkSessionAndConnection();
+    }, [navigate]); // Empty dependency array means this runs once on mount
 
     const handleSignup = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -49,6 +60,7 @@ export default function SignupPage() {
                 options: {
                     data: {
                         full_name: fullName,
+                        role: role,
                     },
                 },
             });
@@ -97,9 +109,41 @@ export default function SignupPage() {
                         <div className="absolute bottom-0 left-0 h-32 w-32 bg-primary-100/50 rounded-full -ml-16 -mb-16 blur-2xl"></div>
 
                         <div className="relative z-10">
-                            <div className="text-center mb-10">
+                            <div className="text-center mb-8">
                                 <h1 className="text-4xl font-black text-gray-900 mb-3 tracking-tight">Join Grab</h1>
-                                <p className="text-gray-500 font-medium">Start your premium journey today</p>
+                                <p className="text-gray-500 font-medium">Select your role and create account</p>
+                            </div>
+
+                            {/* Role Selection */}
+                            <div className="mb-6">
+                                <label className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 ml-1 mb-3 block">Register As</label>
+                                <div className="grid grid-cols-3 gap-2">
+                                    {[
+                                        { id: 'customer' as const, name: 'Customer', icon: ShoppingBag, color: 'primary' },
+                                        { id: 'admin' as const, name: 'Admin', icon: Shield, color: 'gray' },
+                                        { id: 'delivery' as const, name: 'Delivery Partner', icon: Truck, color: 'blue' }
+                                    ].map((r) => (
+                                        <button
+                                            key={r.id}
+                                            type="button"
+                                            onClick={() => setRole(r.id)}
+                                            className={`p-3 rounded-xl border-2 transition-all ${role === r.id
+                                                ? `border-${r.color}-500 bg-${r.color}-50`
+                                                : 'border-gray-100 hover:border-gray-200'
+                                                }`}
+                                        >
+                                            <r.icon
+                                                size={24}
+                                                className={`mx-auto mb-1 ${role === r.id ? `text-${r.color}-600` : 'text-gray-400'
+                                                    }`}
+                                            />
+                                            <p className={`text-[10px] font-black uppercase ${role === r.id ? `text-${r.color}-600` : 'text-gray-500'
+                                                }`}>
+                                                {r.name}
+                                            </p>
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
 
                             {status && (
@@ -164,7 +208,7 @@ export default function SignupPage() {
                                 >
                                     {loading ? 'Creating Account...' : (
                                         <>
-                                            Create Account
+                                            Create {role === 'customer' ? 'Customer' : role === 'admin' ? 'Admin' : 'Delivery Partner'} Account
                                             <UserPlus size={18} className="group-hover:translate-x-1 transition-transform" />
                                         </>
                                     )}

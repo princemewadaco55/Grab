@@ -1,57 +1,75 @@
-import { ShieldCheck, Zap } from 'lucide-react';
-import { Link } from 'react-router';
+import { useState, useEffect } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+
+const banners = [
+    "https://rukminim1.flixcart.com/fk-p-flap/1600/270/image/bf42fbdd3d37c8c3.jpg?q=20",
+    "https://rukminim1.flixcart.com/fk-p-flap/1600/270/image/9e9aa250df5ebba3.jpg?q=20",
+    "https://rukminim1.flixcart.com/fk-p-flap/1600/270/image/aa1b2bdcf519b468.jpg?q=20",
+];
 
 export default function Hero() {
+    const [currentSlide, setCurrentSlide] = useState(0);
+
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setCurrentSlide((prev) => (prev + 1) % banners.length);
+        }, 5000);
+        return () => clearInterval(timer);
+    }, []);
+
+    const nextSlide = (e?: React.MouseEvent) => {
+        e?.stopPropagation();
+        setCurrentSlide((prev) => (prev + 1) % banners.length);
+    };
+
+    const prevSlide = (e?: React.MouseEvent) => {
+        e?.stopPropagation();
+        setCurrentSlide((prev) => (prev - 1 + banners.length) % banners.length);
+    };
+
     return (
-        <section className="pt-4 pb-8 md:py-8 bg-gray-50">
-            <div className="container mx-auto px-4">
-                <div className="relative overflow-hidden rounded-[2rem] bg-gray-900 text-white shadow-xl md:h-[380px] flex items-center">
-                    {/* Background Image with Overlay */}
-                    <div className="absolute inset-0 z-0">
-                        <img
-                            src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=2070&auto=format&fit=crop"
-                            alt="Hero Banner"
-                            className="w-full h-full object-cover opacity-60"
+        <section className="relative bg-gray-100 mb-4 cursor-pointer overflow-hidden group">
+            <div className="w-full h-[180px] sm:h-[200px] md:h-[280px] lg:h-[320px] relative">
+                {banners.map((banner, index) => (
+                    <img
+                        key={index}
+                        src={banner}
+                        alt={`Hero Banner ${index + 1}`}
+                        className={`absolute inset-0 w-full h-full object-cover md:object-fill transition-opacity duration-500 ease-in-out ${index === currentSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'
+                            }`}
+                        onError={(e) => {
+                            (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?q=80&w=2070&auto=format&fit=crop';
+                        }}
+                    />
+                ))}
+
+                {/* Navigation Arrows (Hidden on mobile, visible on hover desktop) */}
+                <button
+                    onClick={prevSlide}
+                    className="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-white/30 hover:bg-white/50 w-8 h-20 sm:w-10 sm:h-24 flex items-center justify-center rounded-r-md opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                    <ChevronLeft className="text-gray-800" size={24} />
+                </button>
+                <button
+                    onClick={nextSlide}
+                    className="absolute right-0 top-1/2 -translate-y-1/2 z-20 bg-white/30 hover:bg-white/50 w-8 h-20 sm:w-10 sm:h-24 flex items-center justify-center rounded-l-md opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                    <ChevronRight className="text-gray-800" size={24} />
+                </button>
+
+                {/* Indicators */}
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+                    {banners.map((_, index) => (
+                        <button
+                            key={index}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setCurrentSlide(index);
+                            }}
+                            className={`w-2 h-2 rounded-full transition-all ${index === currentSlide ? 'bg-white scale-125' : 'bg-white/50'
+                                }`}
                         />
-                        <div className="absolute inset-0 bg-gradient-to-r from-gray-900/90 via-gray-900/50 to-transparent"></div>
-                    </div>
-
-                    {/* Content */}
-                    <div className="relative z-10 p-8 md:p-16 max-w-2xl animate-reveal">
-                        <div className="inline-block px-3 py-1 mb-4 text-[10px] font-black tracking-widest uppercase bg-accent-500 rounded-full">
-                            Big Billion Days
-                        </div>
-                        <h1 className="text-4xl md:text-6xl font-black mb-4 leading-tight">
-                            The New <br />
-                            <span className="text-primary-400">Gen Z Fashion</span>
-                        </h1>
-                        <p className="text-gray-300 font-medium mb-8 max-w-md text-sm md:text-base">
-                            Up to 80% OFF on top brands. Grab the latest trends before they are gone.
-                        </p>
-
-                        <div className="flex gap-4">
-                            <Link
-                                to="/category/fashion"
-                                className="btn-premium px-8 py-3 bg-white text-gray-900 hover:bg-gray-100 border-none shadow-lg inline-block text-center"
-                            >
-                                Shop Now
-                            </Link>
-                            <Link
-                                to="/search?q=deals"
-                                className="px-8 py-3 rounded-2xl font-bold bg-white/10 backdrop-blur-md border border-white/20 hover:bg-white/20 transition-all inline-block text-center"
-                            >
-                                View Deals
-                            </Link>
-                        </div>
-                    </div>
-
-                    {/* Floating Decorative Elements (Simplified) */}
-                    <div className="absolute right-10 bottom-10 hidden md:block animate-float-subtle">
-                        <div className="p-4 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20">
-                            <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">Offer Ends In</p>
-                            <div className="text-2xl font-black font-mono">24 : 12 : 05</div>
-                        </div>
-                    </div>
+                    ))}
                 </div>
             </div>
         </section>

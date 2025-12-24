@@ -44,9 +44,11 @@ export interface Address {
 
 export interface Order {
     id: string;
-    date: string;
-    status: 'processing' | 'shipped' | 'delivered' | 'cancelled';
+    date?: string; // Optional because DB uses created_at
+    created_at?: string; // Add created_at as it's common
+    status: 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'pending';
     items: CartItem[];
-    total: number;
-    address: Address;
+    total_amount: number;
+    address?: Address; // Make optional or match DB naming
+    shipping_address?: any; // DB uses jsonb probably
 }

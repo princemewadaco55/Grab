@@ -1,6 +1,7 @@
-import { X, Plus, Minus, Trash2, ShoppingBag } from 'lucide-react';
-import { Link } from 'react-router';
-import type { CartItem } from '../types';
+import { X, Plus, Minus, Trash2, ShoppingBag } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import type { CartItem } from "../types";
 
 interface ShoppingCartProps {
     isOpen: boolean;
@@ -19,6 +20,23 @@ export default function ShoppingCart({
     onRemove,
     total,
 }: ShoppingCartProps) {
+    // Debug: Log cart state
+    useEffect(() => {
+        console.log('🛒 ShoppingCart component - isOpen:', isOpen, 'cart:', cart, 'cart length:', cart.length);
+    }, [isOpen, cart]);
+
+    // Close on ESC key (portfolio polish)
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") onClose();
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [isOpen, onClose]);
+
     if (!isOpen) return null;
 
     return (
@@ -27,10 +45,15 @@ export default function ShoppingCart({
             <div
                 className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm transition-opacity animate-fade-in"
                 onClick={onClose}
-            ></div>
+            />
 
             {/* Cart Panel */}
-            <div className="fixed right-0 top-0 z-50 h-[100dvh] w-full max-w-md bg-white shadow-2xl animate-slide-in-right">
+            <aside
+                className="fixed right-0 top-0 z-50 h-[100dvh] w-full max-w-md bg-white shadow-2xl animate-slide-in-right"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Shopping cart"
+            >
                 <div className="flex h-full flex-col">
                     {/* Header */}
                     <div className="flex items-center justify-between border-b px-6 py-4">
@@ -54,12 +77,12 @@ export default function ShoppingCart({
                                 <h3 className="mb-2 text-lg font-semibold text-gray-900">
                                     Your cart is empty
                                 </h3>
-                                <p className="text-sm text-gray-500 mb-8 max-w-[200px] mx-auto">
-                                    Looks like you haven't added anything to your cart yet.
+                                <p className="mb-8 max-w-[200px] text-sm text-gray-500">
+                                    Looks like you haven't added anything yet.
                                 </p>
                                 <button
                                     onClick={onClose}
-                                    className="btn-ripple px-8 py-3 rounded-2xl bg-gray-900 text-white font-black text-xs uppercase tracking-widest shadow-lg hover:bg-gray-800 transition-all active:scale-95"
+                                    className="btn-ripple rounded-2xl bg-gray-900 px-8 py-3 text-xs font-black uppercase tracking-widest text-white shadow-lg transition-all hover:bg-gray-800 active:scale-95"
                                 >
                                     Start Shopping
                                 </button>
@@ -74,7 +97,10 @@ export default function ShoppingCart({
                                         {/* Image */}
                                         <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-gray-100">
                                             <img
-                                                src={item.product.image || 'https://via.placeholder.com/100'}
+                                                src={
+                                                    item.product.image ||
+                                                    "https://via.placeholder.com/100"
+                                                }
                                                 alt={item.product.name}
                                                 className="h-full w-full object-cover"
                                             />
@@ -85,8 +111,10 @@ export default function ShoppingCart({
                                             <h3 className="mb-1 line-clamp-2 text-sm font-semibold text-gray-900">
                                                 {item.product.name}
                                             </h3>
-                                            <p className="mb-2 text-base font-bold text-primary-600">
-                                                ₹{item.product.price}
+
+                                            {/* Price × Quantity */}
+                                            <p className="mb-2 text-sm font-bold text-primary-600">
+                                                ₹{(item.product.price * item.quantity).toFixed(2)}
                                             </p>
 
                                             {/* Quantity Controls */}
@@ -94,19 +122,27 @@ export default function ShoppingCart({
                                                 <div className="flex items-center gap-2 rounded-lg border">
                                                     <button
                                                         onClick={() =>
-                                                            onUpdateQuantity(item.product.id, item.quantity - 1)
+                                                            onUpdateQuantity(
+                                                                item.product.id,
+                                                                Math.max(1, item.quantity - 1)
+                                                            )
                                                         }
                                                         className="p-1.5 transition-colors hover:bg-gray-100 active:scale-95"
                                                         aria-label="Decrease quantity"
                                                     >
                                                         <Minus size={14} />
                                                     </button>
+
                                                     <span className="w-8 text-center text-sm font-semibold">
                                                         {item.quantity}
                                                     </span>
+
                                                     <button
                                                         onClick={() =>
-                                                            onUpdateQuantity(item.product.id, item.quantity + 1)
+                                                            onUpdateQuantity(
+                                                                item.product.id,
+                                                                Math.min(99, item.quantity + 1)
+                                                            )
                                                         }
                                                         className="p-1.5 transition-colors hover:bg-gray-100 active:scale-95"
                                                         aria-label="Increase quantity"
@@ -134,11 +170,14 @@ export default function ShoppingCart({
                     {cart.length > 0 && (
                         <div className="border-t px-6 py-4">
                             <div className="mb-4 flex items-center justify-between">
-                                <span className="text-lg font-semibold text-gray-900">Total</span>
+                                <span className="text-lg font-semibold text-gray-900">
+                                    Total
+                                </span>
                                 <span className="text-2xl font-bold text-primary-600">
                                     ₹{total.toFixed(2)}
                                 </span>
                             </div>
+
                             <Link
                                 to="/checkout"
                                 onClick={onClose}
@@ -149,7 +188,7 @@ export default function ShoppingCart({
                         </div>
                     )}
                 </div>
-            </div>
+            </aside>
         </>
     );
 }

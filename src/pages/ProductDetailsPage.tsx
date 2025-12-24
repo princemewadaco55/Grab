@@ -1,60 +1,85 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { supabase } from "../supabase";
 import type { Product } from "../types";
 import { useCart } from "../hooks/useCart";
 import { useModal } from "../hooks/useModal";
 import { useToast } from "../hooks/useToast";
+
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ShoppingCart from "../components/ShoppingCart";
 import ToastContainer from "../components/Toast";
-import { Star, ShieldCheck, Truck, RotateCcw, Minus, Plus, Heart, Share2, Home as HomeIcon, ChevronRight } from "lucide-react";
+
+import {
+    Star,
+    Heart,
+    ShoppingCart as CartIcon,
+    Zap,
+    Tag,
+    ChevronRight,
+    MapPin,
+    RotateCcw,
+    ShieldCheck
+} from "lucide-react";
 
 export default function ProductDetailsPage() {
     const { id } = useParams<{ id: string }>();
+    const navigate = useNavigate();
     const [product, setProduct] = useState<Product | null>(null);
     const [loading, setLoading] = useState(true);
-    const [quantity, setQuantity] = useState(1);
     const [isWishlisted, setIsWishlisted] = useState(false);
+    const [pincode, setPincode] = useState("");
 
-    const { cart, addToCart, updateQuantity, removeFromCart, total, itemCount } = useCart();
+    const { cart, addToCart, removeFromCart, total, itemCount } = useCart();
     const cartModal = useModal();
     const { toasts, addToast, removeToast } = useToast();
 
     useEffect(() => {
+        if (!id) return;
         loadProduct();
+        window.scrollTo(0, 0);
     }, [id]);
 
     const loadProduct = async () => {
-        if (!id) return;
         setLoading(true);
         const { data } = await supabase.from("products").select("*").eq("id", id).single();
-        if (data) {
-            setProduct({
-                ...data,
-                rating: data.rating || (4 + Math.random()),
-                reviews: data.reviews || Math.floor(Math.random() * 500) + 50,
-                inStock: data.inStock !== undefined ? data.inStock : true,
-                discount: data.discount || (Math.random() > 0.7 ? Math.floor(Math.random() * 30) + 10 : 0),
-                image: data.image || 'https://via.placeholder.com/600x800?text=Product'
-            });
-            checkWishlist(data.id);
+
+        if (!data) {
+            setProduct(null);
+            setLoading(false);
+            return;
         }
+
+        const stableProduct: Product = {
+            ...data,
+            rating: data.rating ?? 4.5,
+            reviews: data.reviews ?? 120,
+            inStock: data.inStock ?? true,
+            discount: data.discount ?? 0,
+            image: data.image || "https://via.placeholder.com/600x800",
+        };
+
+        setProduct(stableProduct);
+        await checkWishlist(data.id);
         setLoading(false);
     };
 
     const checkWishlist = async (productId: string) => {
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) return;
-        const { data } = await supabase.from("wishlist").select("*").eq("product_id", productId).eq("user_id", user.id).single();
+        const { data } = await supabase.from("wishlist").select("id").eq("product_id", productId).eq("user_id", user.id).single();
         setIsWishlisted(!!data);
     };
 
     const toggleWishlist = async () => {
         if (!product) return;
         const { data: { user } } = await supabase.auth.getUser();
-        if (!user) return addToast("Please login to manage wishlist", "warning");
+
+        if (!user) {
+            navigate('/login');
+            return;
+        }
 
         if (isWishlisted) {
             await supabase.from("wishlist").delete().eq("product_id", product.id).eq("user_id", user.id);
@@ -68,184 +93,182 @@ export default function ProductDetailsPage() {
     };
 
     const handleAddToCart = () => {
-        if (product) {
-            addToCart(product, quantity);
-            // If addToCart only adds 1, we might need to loop or update context. 
-            // For now, assuming simple add.
-            addToast(`Added ${quantity} ${product.name} to cart`, "success");
-        }
+        if (!product || !product.inStock) return;
+        addToCart(product, 1);
+        navigate('/cart');
     };
 
-    if (loading) {
-        return (
-            <div className="flex h-screen items-center justify-center bg-gray-50">
-                <div className="animate-spin h-12 w-12 border-4 border-primary-500 rounded-full border-t-transparent"></div>
-            </div>
-        );
-    }
+    const handleBuyNow = () => {
+        if (!product || !product.inStock) return;
+        addToCart(product, 1);
+        navigate('/checkout');
+    };
 
-    if (!product) {
-        return (
-            <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center">
-                <h1 className="text-2xl font-bold text-gray-900 mb-4">Product Not Found</h1>
-                <Link to="/" className="text-primary-600 hover:underline">Back to Home</Link>
-            </div>
-        );
-    }
+    if (loading) return <div className="h-screen flex items-center justify-center"><div className="w-12 h-12 border-4 border-primary-600 border-t-transparent rounded-full animate-spin" /></div>;
+    if (!product) return <div className="h-screen flex items-center justify-center">Product not found</div>;
 
-    const discountedPrice = product.discount
-        ? product.price * (1 - product.discount / 100)
-        : product.price;
+    const discountedPrice = product.discount ? product.price * (1 - product.discount / 100) : product.price;
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-[#f1f2f4]">
             <Header cartItemCount={itemCount} onCartClick={cartModal.open} />
 
-            {/* Breadcrumbs */}
-            <div className="bg-white border-b border-gray-100">
-                <div className="container mx-auto px-4 py-3">
-                    <nav className="flex items-center gap-2 text-xs font-bold uppercase text-gray-400">
-                        <Link to="/" className="flex items-center gap-1 hover:text-primary-600">
-                            <HomeIcon size={14} />
-                            <span>Home</span>
-                        </Link>
-                        <ChevronRight size={12} className="text-gray-300" />
-                        <span className="text-primary-600 truncate max-w-[200px]">{product.name}</span>
+            {/* Spacer for fixed header */}
+            <div className="h-[72px]" />
+
+            <div className="bg-white shadow-sm mb-4">
+                <div className="container mx-auto px-4 py-2">
+                    <nav className="flex items-center gap-2 text-xs text-gray-500">
+                        <Link to="/home" className="hover:text-primary-600">Home</Link>
+                        <ChevronRight size={10} />
+                        <Link to={`/category/${product.category}`} className="hover:text-primary-600">{product.category}</Link>
+                        <ChevronRight size={10} />
+                        <span className="text-gray-900 truncate max-w-[200px]">{product.name}</span>
                     </nav>
                 </div>
             </div>
 
-            <main className="container mx-auto px-4 py-8">
-                <div className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden">
-                    <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
-                        {/* Image Section */}
-                        <div className="p-6 md:p-10 bg-gray-50/50 flex items-center justify-center">
-                            <div className="relative aspect-[4/5] w-full max-w-md rounded-3xl overflow-hidden bg-white shadow-lg border border-gray-100 group">
-                                <img
-                                    src={product.image || undefined}
-                                    alt={product.name}
-                                    className="w-full h-full object-contain p-8 group-hover:scale-110 transition-transform duration-500"
-                                />
-                                {product.discount && (
-                                    <div className="absolute top-4 left-4 px-3 py-1 bg-red-500 text-white text-xs font-black rounded-full shadow-lg">
-                                        -{product.discount}% OFF
-                                    </div>
-                                )}
-                            </div>
+            <main className="container mx-auto px-4 max-w-[1600px] mb-8">
+                <div className="bg-white flex flex-col lg:flex-row gap-0 shadow-sm border border-gray-100">
+
+                    {/* LEFT COLUMN: Gallery & Actions (Sticky) */}
+                    <div className="lg:w-[40%] p-4 lg:p-6 lg:sticky lg:top-[80px] h-fit bg-white z-10">
+                        <div className="relative border border-gray-100 p-4 mb-6 flex items-center justify-center h-[400px]">
+                            <button onClick={toggleWishlist} className="absolute top-4 right-4 z-10 p-2 rounded-full border border-gray-200 bg-white shadow-sm hover:scale-105 transition-transform">
+                                <Heart size={20} className={isWishlisted ? "fill-red-500 text-red-500" : "text-gray-300"} />
+                            </button>
+                            <img src={product.image || ''} alt={product.name} className="max-h-full max-w-full object-contain" />
                         </div>
 
-                        {/* Details Section */}
-                        <div className="p-6 md:p-10 md:pl-0 flex flex-col">
-                            <div className="mb-6">
-                                <p className="text-xs font-black text-primary-500 uppercase tracking-widest mb-2">
-                                    {product.category || 'Premium Collection'}
-                                </p>
-                                <h1 className="text-3xl md:text-4xl font-black text-gray-900 mb-4 leading-tight">
-                                    {product.name}
-                                </h1>
-
-                                <div className="flex items-center gap-4 mb-6">
-                                    <div className="flex items-center gap-1 bg-green-50 px-2 py-1 rounded-lg border border-green-100">
-                                        <span className="text-sm font-bold text-green-700">{product.rating?.toFixed(1)}</span>
-                                        <Star size={14} className="fill-green-600 text-green-600" />
-                                    </div>
-                                    <span className="text-sm text-gray-400 font-medium">{product.reviews} Reviews</span>
-                                    <div className="w-px h-4 bg-gray-200"></div>
-                                    <span className="text-sm text-green-600 font-bold bg-green-50 px-2 py-1 rounded-lg">In Stock</span>
-                                </div>
-
-                                <div className="flex items-baseline gap-4 mb-8">
-                                    <span className="text-4xl font-black text-gray-900">
-                                        ₹{discountedPrice.toLocaleString()}
-                                    </span>
-                                    {product.discount && (
-                                        <div className="flex flex-col">
-                                            <span className="text-lg text-gray-400 line-through font-bold">
-                                                ₹{product.price.toLocaleString()}
-                                            </span>
-                                            <span className="text-xs font-bold text-red-500">
-                                                Inclusive of all taxes
-                                            </span>
-                                        </div>
-                                    )}
-                                </div>
-
-                                <p className="text-gray-600 leading-relaxed mb-8 border-b border-gray-100 pb-8">
-                                    {product.description || "Experience premium quality with this exceptional product. Designed for durability and style, it's the perfect addition to your collection. Free shipping available on orders above ₹999."}
-                                </p>
-
-                                {/* Actions */}
-                                <div className="flex flex-col gap-4 mt-auto">
-                                    <div className="flex items-center gap-4">
-                                        <div className="flex items-center rounded-2xl border border-gray-200 bg-white">
-                                            <button
-                                                onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                                                className="w-12 h-12 flex items-center justify-center hover:bg-gray-50 rounded-l-2xl transition-colors"
-                                            >
-                                                <Minus size={18} />
-                                            </button>
-                                            <span className="w-12 text-center font-bold text-lg">{quantity}</span>
-                                            <button
-                                                onClick={() => setQuantity(quantity + 1)}
-                                                className="w-12 h-12 flex items-center justify-center hover:bg-gray-50 rounded-r-2xl transition-colors"
-                                            >
-                                                <Plus size={18} />
-                                            </button>
-                                        </div>
-                                        <button
-                                            onClick={toggleWishlist}
-                                            className={`w-12 h-12 rounded-2xl flex items-center justify-center border transition-all ${isWishlisted ? 'bg-red-50 border-red-200 text-red-500' : 'border-gray-200 hover:border-gray-300'}`}
-                                        >
-                                            <Heart size={20} className={isWishlisted ? 'fill-current' : ''} />
-                                        </button>
-                                        <button className="w-12 h-12 rounded-2xl flex items-center justify-center border border-gray-200 hover:border-gray-300 transition-all">
-                                            <Share2 size={20} />
-                                        </button>
-                                    </div>
-                                    <div className="flex gap-4">
-                                        <button
-                                            onClick={handleAddToCart}
-                                            className="flex-1 py-4 bg-gray-900 text-white rounded-2xl font-bold shadow-xl shadow-gray-200 hover:bg-gray-800 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-                                        >
-                                            <ShoppingCart size={20} />
-                                            Add to Cart
-                                        </button>
-                                        <button className="flex-1 py-4 bg-primary-600 text-white rounded-2xl font-bold shadow-xl shadow-primary-200 hover:bg-primary-700 active:scale-[0.98] transition-all">
-                                            Buy Now
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
+                        <div className="flex gap-4">
+                            <button
+                                onClick={handleAddToCart}
+                                className="flex-1 bg-[#ff9f00] hover:bg-[#f39400] text-white py-4 font-bold text-lg uppercase shadow-sm flex items-center justify-center gap-2 rounded-sm"
+                            >
+                                <CartIcon size={20} className="fill-white" />
+                                Add to Cart
+                            </button>
+                            <button
+                                onClick={handleBuyNow}
+                                className="flex-1 bg-[#fb641b] hover:bg-[#e45b18] text-white py-4 font-bold text-lg uppercase shadow-sm flex items-center justify-center gap-2 rounded-sm"
+                            >
+                                <Zap size={20} className="fill-white" />
+                                Buy Now
+                            </button>
                         </div>
                     </div>
 
-                    {/* Trust Badges */}
-                    <div className="grid grid-cols-3 border-t border-gray-100">
-                        <div className="p-8 flex flex-col items-center justify-center text-center gap-3 border-r border-gray-100">
-                            <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
-                                <ShieldCheck size={24} />
+                    {/* RIGHT COLUMN: Details (Scrollable) */}
+                    <div className="lg:w-[60%] p-4 lg:p-6 lg:pl-0">
+                        <h1 className="text-xl text-gray-900 font-medium mb-2">{product.name}</h1>
+
+                        <div className="flex items-center gap-4 mb-4">
+                            <div className="flex items-center gap-1 bg-green-600 text-white px-2 py-0.5 rounded-[2px] text-sm font-bold">
+                                {product.rating?.toFixed(1)} <Star size={12} className="fill-white" />
                             </div>
-                            <div>
-                                <h4 className="font-bold text-gray-900">1 Year Warranty</h4>
-                                <p className="text-xs text-gray-500">On all products</p>
+                            <span className="text-gray-500 font-medium text-sm">{product.reviews?.toLocaleString()} Ratings & Reviews</span>
+                            <img src="https://static-assets-web.flixcart.com/fk-p-linchpin-web/fk-cp-zion/img/fa_62673a.png" alt="Assured" className="h-5" />
+                        </div>
+
+                        <div className="flex items-baseline gap-3 mb-4">
+                            <span className="text-3xl font-bold text-gray-900">₹{discountedPrice.toLocaleString()}</span>
+                            {product.discount ? (
+                                <>
+                                    <span className="text-gray-500 line-through">₹{product.price.toLocaleString()}</span>
+                                    <span className="text-green-600 font-bold text-sm tracking-wide">{product.discount}% off</span>
+                                </>
+                            ) : null}
+                        </div>
+
+                        {/* Offers */}
+                        <div className="mb-6 space-y-2">
+                            <h3 className="font-bold text-sm text-gray-900 mb-2">Available offers</h3>
+                            <div className="flex items-start gap-2 text-sm text-gray-800">
+                                <Tag size={16} className="text-green-600 mt-0.5 shrink-0" />
+                                <span><span className="font-bold">Bank Offer</span> 10% off on Axis Bank Credit Card, up to ₹1,250 on orders of ₹5,000 and above</span>
+                            </div>
+                            <div className="flex items-start gap-2 text-sm text-gray-800">
+                                <Tag size={16} className="text-green-600 mt-0.5 shrink-0" />
+                                <span><span className="font-bold">Bank Offer</span> 5% Cashback on Flipkart Axis Bank Card</span>
+                            </div>
+                            <div className="flex items-start gap-2 text-sm text-gray-800">
+                                <Tag size={16} className="text-green-600 mt-0.5 shrink-0" />
+                                <span><span className="font-bold">Special Price</span> Get extra 20% off (price inclusive of cashback/coupon)</span>
                             </div>
                         </div>
-                        <div className="p-8 flex flex-col items-center justify-center text-center gap-3 border-r border-gray-100">
-                            <div className="w-12 h-12 rounded-full bg-green-50 text-green-600 flex items-center justify-center">
-                                <Truck size={24} />
-                            </div>
-                            <div>
-                                <h4 className="font-bold text-gray-900">Free Shipping</h4>
-                                <p className="text-xs text-gray-500">On orders above ₹999</p>
+
+                        {/* Delivery */}
+                        <div className="flex gap-16 mb-6">
+                            <span className="text-gray-500 font-bold text-sm w-24">Delivery</span>
+                            <div className="flex flex-col gap-2">
+                                <div className="flex items-center gap-2 border-b-2 border-primary-600 pb-1 w-[200px]">
+                                    <MapPin size={16} className="text-primary-600" />
+                                    <input
+                                        type="text"
+                                        placeholder="Enter Pincode"
+                                        value={pincode}
+                                        onChange={(e) => setPincode(e.target.value)}
+                                        className="outline-none text-sm font-bold text-gray-900 w-full placeholder:font-medium"
+                                    />
+                                    <button className="text-primary-600 font-bold text-sm">Check</button>
+                                </div>
+                                <span className="text-sm">Delivery by <span className="font-bold">Tomorrow, 11PM</span> | <span className="text-green-600">Free</span></span>
                             </div>
                         </div>
-                        <div className="p-8 flex flex-col items-center justify-center text-center gap-3">
-                            <div className="w-12 h-12 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center">
-                                <RotateCcw size={24} />
+
+                        {/* Highlights */}
+                        <div className="flex gap-16 mb-8">
+                            <span className="text-gray-500 font-bold text-sm w-24">Highlights</span>
+                            <ul className="list-disc pl-4 text-sm text-gray-800 space-y-2">
+                                <li>Genuine Quality Product</li>
+                                <li>1 Year Warranty Available</li>
+                                <li>7 Days Replacement Policy</li>
+                                <li>Cash on Delivery Available</li>
+                            </ul>
+                        </div>
+
+                        {/* Seller */}
+                        <div className="flex gap-16 mb-8">
+                            <span className="text-gray-500 font-bold text-sm w-24">Seller</span>
+                            <div className="flex flex-col gap-1">
+                                <div className="flex items-center gap-2">
+                                    <span className="text-primary-600 font-bold text-sm">SuperComNet</span>
+                                    <span className="bg-primary-600 text-white text-[10px] px-1.5 rounded-full">4.9 ★</span>
+                                </div>
+                                <ul className="list-disc pl-4 text-xs text-gray-500">
+                                    <li>7 Days Service Center Replacement/Repair</li>
+                                </ul>
                             </div>
-                            <div>
-                                <h4 className="font-bold text-gray-900">14 Days Return</h4>
-                                <p className="text-xs text-gray-500">No questions asked</p>
+                        </div>
+
+                        {/* Description */}
+                        <div className="border rounded-sm p-4">
+                            <div className="flex items-center justify-between border-b pb-4 mb-4">
+                                <h2 className="text-xl font-bold text-gray-900">Product Description</h2>
+                            </div>
+                            <p className="text-sm text-gray-700 leading-relaxed">
+                                {product.description || "Experience premium quality with this amazing product. Designed for durability and performance, it meets all your daily needs. Perfect for modern lifestyles."}
+                            </p>
+                        </div>
+
+                        {/* Specifications Mockup */}
+                        <div className="mt-8 border rounded-sm p-4">
+                            <div className="flex items-center justify-between border-b pb-4 mb-4">
+                                <h2 className="text-xl font-bold text-gray-900">Specifications</h2>
+                            </div>
+                            <div className="grid grid-cols-1 gap-4 text-sm">
+                                <div className="flex border-b pb-2">
+                                    <span className="text-gray-500 w-40">In The Box</span>
+                                    <span className="text-gray-900">1 Product Unit, User Manual, Warranty Card</span>
+                                </div>
+                                <div className="flex border-b pb-2">
+                                    <span className="text-gray-500 w-40">Color</span>
+                                    <span className="text-gray-900">Multicolor</span>
+                                </div>
+                                <div className="flex border-b pb-2">
+                                    <span className="text-gray-500 w-40">Material</span>
+                                    <span className="text-gray-900">High Grade Premium</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -256,10 +279,11 @@ export default function ProductDetailsPage() {
                 isOpen={cartModal.isOpen}
                 onClose={cartModal.close}
                 cart={cart}
-                onUpdateQuantity={updateQuantity}
-                onRemove={removeFromCart}
+                onUpdateQuantity={() => { }} // Simple cart view used here
+                onRemove={() => { }}
                 total={total}
             />
+
             <Footer />
             <ToastContainer toasts={toasts} onRemove={removeToast} />
         </div>

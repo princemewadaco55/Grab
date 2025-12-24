@@ -1,5 +1,5 @@
 import { Smartphone, Shirt, ShoppingBag, Home, Utensils, Dumbbell, Book, Gamepad2, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router';
+import { Link } from 'react-router-dom';
 
 const categories = [
     { id: '1', name: 'Electronics', slug: 'electronics', icon: Smartphone, color: 'bg-blue-50 text-blue-600', hoverColor: 'group-hover:bg-blue-600' },

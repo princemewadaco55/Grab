@@ -1,17 +1,20 @@
-import { Link, useNavigate } from 'react-router';
-import { Heart, ShoppingBag, Trash2, User, Package, Clock, LogOut, ArrowRight, Star } from 'lucide-react';
-import Header from '../components/Header';
+import { Trash2, Star } from 'lucide-react';
 import Footer from '../components/Footer';
+import Header from '../components/Header';
+import AccountSidebar from '../components/AccountSidebar';
 import { useCart } from '../hooks/useCart';
 import { useToast } from '../hooks/useToast';
 import { supabase } from '../supabase';
 import { useEffect, useState } from 'react';
 import ToastContainer from '../components/Toast';
+import { useNavigate } from 'react-router-dom';
+
+import type { Product } from '../types';
 
 export default function WishlistPage() {
     const { addToast, toasts, removeToast } = useToast();
     const { addToCart } = useCart();
-    const [wishlist, setWishlist] = useState<any[]>([]);
+    const [wishlist, setWishlist] = useState<Product[]>([]);
     const [user, setUser] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
@@ -25,7 +28,7 @@ export default function WishlistPage() {
             }
             setUser(user);
 
-            const { data, error } = await supabase
+            const { data } = await supabase
                 .from('wishlist')
                 .select(`
                     id,
@@ -35,7 +38,19 @@ export default function WishlistPage() {
                 .eq('user_id', user.id);
 
             if (data) {
-                setWishlist(data.map(item => item.products));
+                const normalizedProducts = data.map((item: any) => {
+                    const product = item.products as Product;
+                    return {
+                        ...product,
+                        rating: product.rating ?? 4.5,
+                        reviews: product.reviews ?? 120,
+                        inStock: product.inStock ?? true,
+                        discount: product.discount ?? 0,
+                        price: Number(product.price),
+                        image: product.image || "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=500&q=80"
+                    };
+                });
+                setWishlist(normalizedProducts as Product[]);
             }
             setLoading(false);
         };
@@ -51,146 +66,110 @@ export default function WishlistPage() {
 
         if (!error) {
             setWishlist(prev => prev.filter(p => p.id !== productId));
-            addToast("Removed from wishlist", "info");
+            addToast("Removed from your wishlist", "info");
         }
     };
 
-    const handleLogout = async () => {
-        await supabase.auth.signOut();
-        navigate('/');
-    };
-
     const handleAddToCart = (product: any) => {
-        addToCart(product);
-        addToast(`${product.name} added to cart!`, "success");
+        const success = addToCart(product);
+        if (success) {
+            addToast(`${product.name} added to cart`, "success");
+        }
     };
 
     if (loading) {
         return (
-            <div className="flex h-screen items-center justify-center bg-mesh">
-                <div className="h-16 w-16 animate-spin rounded-full border-4 border-primary-200 border-t-primary-600"></div>
+            <div className="flex h-screen items-center justify-center bg-[#f1f3f6]">
+                <div className="h-10 w-10 animate-spin rounded-full border-3 border-[#2874f0] border-t-transparent"></div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gray-50/50 flex flex-col">
+        <div className="min-h-screen bg-[#f1f3f6] flex flex-col">
             <Header cartItemCount={0} />
 
-            <main className="flex-1 py-12 md:py-20">
-                <div className="mx-auto max-w-7xl px-6">
-                    <div className="grid gap-12 lg:grid-cols-4">
-                        {/* Sidebar (Consistent) */}
-                        <aside className="lg:col-span-1 space-y-4">
-                            <div className="bg-white rounded-[32px] p-8 shadow-sm border border-gray-100 overflow-hidden relative group">
-                                <div className="relative z-10 flex flex-col items-center text-center">
-                                    <div className="mb-4 h-24 w-24 rounded-full bg-mesh-vibrant flex items-center justify-center text-white shadow-xl relative transition-transform">
-                                        <User size={40} />
-                                    </div>
-                                    <h2 className="text-xl font-black text-gray-900 mb-1">{user?.user_metadata?.full_name || user?.email?.split('@')[0] || "User"}</h2>
-                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest text-wrap">{user?.email}</p>
-                                </div>
-                                <div className="absolute top-0 right-0 h-32 w-32 bg-primary-50 rounded-full -mr-16 -mt-16 opacity-50"></div>
-                            </div>
+            {/* Spacer for fixed header */}
+            <div className="h-[72px]" />
 
-                            <nav className="bg-white rounded-[32px] p-4 shadow-sm border border-gray-100 space-y-2">
-                                <Link to="/dashboard" className="flex items-center gap-3 px-6 py-4 rounded-2xl text-gray-400 font-bold text-xs uppercase tracking-widest hover:bg-gray-50 hover:text-gray-900 transition-all">
-                                    <Package size={18} />
-                                    Dashboard
-                                </Link>
-                                <Link to="/profile" className="flex items-center gap-3 px-6 py-4 rounded-2xl text-gray-400 font-bold text-xs uppercase tracking-widest hover:bg-gray-50 hover:text-gray-900 transition-all">
-                                    <User size={18} />
-                                    Profile Settings
-                                </Link>
-                                <Link to="/orders" className="flex items-center gap-3 px-6 py-4 rounded-2xl text-gray-400 font-bold text-xs uppercase tracking-widest hover:bg-gray-50 hover:text-gray-900 transition-all">
-                                    <Clock size={18} />
-                                    Order History
-                                </Link>
-                                <Link to="/wishlist" className="flex items-center gap-3 px-6 py-4 rounded-2xl bg-primary-50 text-primary-600 font-black text-xs uppercase tracking-widest transition-all">
-                                    <Heart size={18} />
-                                    My Wishlist
-                                </Link>
-                                <div className="pt-4 mt-4 border-t border-gray-50">
-                                    <button onClick={handleLogout} className="flex w-full items-center gap-3 px-6 py-4 rounded-2xl text-red-400 font-bold text-xs uppercase tracking-widest hover:bg-red-50 transition-all text-left">
-                                        <LogOut size={18} />
-                                        Sign Out
-                                    </button>
-                                </div>
-                            </nav>
-                        </aside>
+            <main className="flex-1 py-8">
+                <div className="mx-auto max-w-[1200px] px-6">
+                    <div className="flex flex-col lg:flex-row gap-6">
+                        {/* Sidebar */}
+                        <AccountSidebar user={user} />
 
                         {/* Wishlist Content */}
-                        <div className="lg:col-span-3 space-y-8">
-                            <div className="bg-white rounded-[40px] shadow-sm border border-gray-100 overflow-hidden min-h-[600px]">
-                                <div className="px-8 py-8 border-b border-gray-50 flex items-center justify-between">
-                                    <div>
-                                        <h3 className="text-2xl font-black text-gray-900 uppercase tracking-tight">My Wishlist</h3>
-                                        <p className="text-xs text-gray-400 font-bold uppercase tracking-widest mt-1">{wishlist.length} Items saved for later</p>
-                                    </div>
-                                    {wishlist.length > 0 && (
-                                        <button className="text-xs font-black text-primary-500 uppercase tracking-widest hover:underline flex items-center gap-2">
-                                            Move All to Cart <ArrowRight size={14} />
-                                        </button>
-                                    )}
+                        <div className="flex-1">
+                            <div className="bg-white shadow-[0_2px_4px_0_rgba(0,0,0,0.08)] rounded overflow-hidden min-h-[400px]">
+                                <div className="p-8 border-b border-gray-100">
+                                    <h1 className="text-2xl font-semibold text-gray-900 mb-2">My Wishlist</h1>
+                                    <p className="text-base text-gray-500">{wishlist.length} items saved for later</p>
                                 </div>
-
                                 {wishlist.length > 0 ? (
-                                    <div className="p-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                                    <div className="divide-y divide-gray-100">
                                         {wishlist.map((product) => (
-                                            <div key={product.id} className="group relative bg-white rounded-[32px] border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-500 hover:-translate-y-2">
+                                            <div key={product.id} className="p-6 flex gap-6 group relative hover:shadow-md transition-shadow cursor-pointer border-gray-100">
                                                 {/* Image */}
-                                                <div className="relative aspect-square overflow-hidden bg-gray-50">
+                                                <div className="h-28 w-28 flex-shrink-0 relative cursor-pointer flex items-center justify-center p-2 bg-gray-50 rounded" onClick={() => navigate(`/product/${product.id}`)}>
                                                     <img
-                                                        src={product.image}
+                                                        src={product.image || undefined}
                                                         alt={product.name}
-                                                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                                        className="max-h-full max-w-full object-contain"
                                                     />
-                                                    <div className="absolute top-4 right-4">
-                                                        <button
-                                                            onClick={() => handleRemoveFromWishlist(product.id)}
-                                                            className="p-3 rounded-2xl bg-white/80 backdrop-blur-md text-red-500 shadow-sm hover:bg-white transition-colors"
-                                                        >
-                                                            <Trash2 size={18} />
-                                                        </button>
-                                                    </div>
                                                 </div>
 
-                                                {/* Info */}
-                                                <div className="p-6">
-                                                    <div className="flex items-center gap-1 mb-2">
-                                                        <Star size={12} className="fill-amber-400 text-amber-400" />
-                                                        <span className="text-[10px] font-black text-gray-900 uppercase tracking-widest">{product.rating}</span>
-                                                    </div>
-                                                    <h4 className="font-bold text-gray-900 mb-1 line-clamp-1 group-hover:text-primary-600 transition-colors">{product.name}</h4>
-                                                    <p className="text-xs font-black uppercase tracking-widest text-gray-400 mb-4">{product.category}</p>
+                                                {/* Details */}
+                                                <div className="flex-1">
+                                                    <div className="flex justify-between items-start">
+                                                        <div className="space-y-2">
+                                                            <h4
+                                                                className="font-semibold text-base text-gray-900 line-clamp-1 group-hover:text-[#2874f0] transition-colors"
+                                                                onClick={() => navigate(`/product/${product.id}`)}
+                                                            >
+                                                                {product.name}
+                                                            </h4>
+                                                            <div className="flex items-center gap-3">
+                                                                <span className="bg-[#388e3c] text-white text-sm font-semibold px-2 py-1 rounded flex items-center gap-1">
+                                                                    {product.rating} <Star size={12} fill="currentColor" strokeWidth={0} />
+                                                                </span>
+                                                                <span className="text-gray-500 text-sm font-medium">({product.reviews?.toLocaleString()} reviews)</span>
+                                                            </div>
+                                                            <div className="flex items-baseline gap-3 pt-2">
+                                                                <span className="text-xl font-bold text-gray-900">₹{product.price.toLocaleString()}</span>
+                                                                <span className="text-sm text-gray-400 line-through">₹{(product.price / 0.8).toFixed(0)}</span>
+                                                                <span className="text-sm font-semibold text-[#388e3c]">{product.discount}% off</span>
+                                                            </div>
+                                                        </div>
 
-                                                    <div className="flex items-center justify-between gap-4">
-                                                        <p className="text-lg font-black text-primary-600">₹{product.price.toLocaleString()}</p>
-                                                        <button
-                                                            onClick={() => handleAddToCart(product)}
-                                                            className="p-3 rounded-2xl bg-gray-900 text-white shadow-lg hover:bg-primary-600 hover:scale-110 active:scale-95 transition-all"
-                                                        >
-                                                            <ShoppingBag size={18} />
-                                                        </button>
+                                                        <div className="flex flex-col gap-3 items-end">
+                                                            <button
+                                                                onClick={(e) => { e.stopPropagation(); handleRemoveFromWishlist(product.id); }}
+                                                                className="text-gray-400 hover:text-red-500 transition-colors p-2 rounded-full hover:bg-red-50"
+                                                                title="Remove from wishlist"
+                                                            >
+                                                                <Trash2 size={20} />
+                                                            </button>
+                                                            <button
+                                                                onClick={(e) => { e.stopPropagation(); handleAddToCart(product); }}
+                                                                className="bg-[#ff9f00] hover:bg-[#fb8c00] text-white text-sm font-semibold px-4 py-2 rounded transition-colors shadow-sm"
+                                                            >
+                                                                Add to Cart
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
                                         ))}
                                     </div>
                                 ) : (
-                                    <div className="flex flex-col items-center justify-center h-full py-20 px-8 text-center">
-                                        <div className="mb-8 inline-flex items-center justify-center h-40 w-40 rounded-full bg-pink-50 text-pink-500 animate-float">
-                                            <Heart size={80} className="fill-current opacity-20" />
-                                            <Heart size={60} className="absolute stroke-[4px]" />
-                                        </div>
-                                        <h4 className="text-2xl font-black text-gray-900 mb-2">Your wishlist is empty</h4>
-                                        <p className="text-gray-500 font-bold max-w-sm mx-auto mb-10 leading-relaxed uppercase tracking-widest text-xs">Explore our collections and save your favorite items for later!</p>
-                                        <Link
-                                            to="/"
-                                            className="btn-ripple bg-primary-600 text-white px-12 py-5 rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl"
-                                        >
-                                            Start Exploring
-                                        </Link>
+                                    <div className="flex flex-col items-center justify-center p-16 text-center h-[400px]">
+                                        <img
+                                            src="https://static-assets-web.flixcart.com/fk-p-linchpin-web/fk-cp-zion/img/mywishlist-empty_39f7a5.png"
+                                            alt="Empty Wishlist"
+                                            className="h-32 mb-8"
+                                        />
+                                        <h4 className="text-xl font-semibold text-gray-900 mb-3">Your wishlist is empty</h4>
+                                        <p className="text-gray-500 text-base mb-8">Save items you like by clicking the heart icon</p>
                                     </div>
                                 )}
                             </div>
@@ -204,3 +183,4 @@ export default function WishlistPage() {
         </div>
     );
 }
+

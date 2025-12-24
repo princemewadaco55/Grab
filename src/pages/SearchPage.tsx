@@ -63,11 +63,22 @@ export default function SearchPage() {
             });
 
             // Filter by search query
-            const filtered = enhancedProducts.filter(p =>
-                p.name.toLowerCase().includes(query.toLowerCase()) ||
-                p.description?.toLowerCase().includes(query.toLowerCase()) ||
-                p.category?.toLowerCase().includes(query.toLowerCase())
-            );
+            const lowercaseQuery = query.toLowerCase();
+            let filtered: Product[] = [];
+
+            if (lowercaseQuery === 'deals' || lowercaseQuery === 'deal') {
+                // Special "Deals" Mode: Show products with discount > 0, sorted by biggest discount
+                filtered = enhancedProducts
+                    .filter(p => (p.discount || 0) > 0)
+                    .sort((a, b) => (b.discount || 0) - (a.discount || 0));
+            } else {
+                // Normal Search
+                filtered = enhancedProducts.filter(p =>
+                    p.name.toLowerCase().includes(lowercaseQuery) ||
+                    p.description?.toLowerCase().includes(lowercaseQuery) ||
+                    p.category?.toLowerCase().includes(lowercaseQuery)
+                );
+            }
 
             setProducts(filtered);
         }
@@ -96,8 +107,13 @@ export default function SearchPage() {
     };
 
     const handleAddToCart = (product: Product) => {
-        addToCart(product);
-        addToast(`${product.name} added to cart!`, "success");
+        const success = addToCart(product);
+
+        if (success) {
+            addToast(`${product.name} added to cart!`, "success");
+        } else {
+            addToast(`Failed to add ${product.name} to cart`, "error");
+        }
     };
 
     const handleQuickView = (product: Product) => {
@@ -131,7 +147,7 @@ export default function SearchPage() {
                             Search Results
                         </span>
                         <h1 className="text-2xl font-black tracking-tight text-gray-900 md:text-3xl">
-                            {query ? `"${query}"` : 'All Products'}
+                            {query.toLowerCase() === 'deals' ? '🔥 Hot Deals' : (query ? `"${query}"` : 'All Products')}
                         </h1>
                     </div>
                     <p className="text-xs font-bold text-gray-400">

@@ -9,7 +9,7 @@ export default function Footer() {
                 <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
                     {/* Brand */}
                     <div>
-                        <h3 className="text-gradient-vibrant mb-4 text-2xl font-extrabold">
+                        <h3 className="mb-4 text-2xl font-extrabold text-white">
                             Grab
                         </h3>
                         <p className="mb-4 text-sm leading-relaxed text-gray-400">
