@@ -1,5 +1,5 @@
 import { Home, Search, ShoppingCart, User } from 'lucide-react';
-import { NavLink } from 'react-router';
+import { NavLink } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
 
 export default function MobileNav() {
@@ -9,7 +9,7 @@ export default function MobileNav() {
         { name: 'Home', path: '/', icon: Home },
         { name: 'Search', path: '/search', icon: Search },
         { name: 'Cart', path: '/checkout', icon: ShoppingCart, badge: itemCount },
-        { name: 'Profile', path: '/dashboard', icon: User },
+        { name: 'Profile', path: '/profile', icon: User },
     ];
 
     return (

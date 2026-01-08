@@ -20,20 +20,28 @@ export default function DeliveryOrdersPage() {
 
     const loadOrders = async () => {
         setLoading(true);
-        let query = supabase.from('orders').select('*');
+        const { data: { user } } = await supabase.auth.getUser();
+
+        if (!user) {
+            setLoading(false);
+            return;
+        }
+
+        let query = supabase.from('orders')
+            .select('*')
+            .eq('delivery_partner_id', user.id); // Only active/assigned orders
 
         if (filter === 'active') {
             query = query.eq('status', 'shipped');
         } else if (filter === 'pending') {
-            query = query.eq('status', 'processing');
-        } else {
-            query = query.in('status', ['processing', 'shipped']);
+            query = query.eq('status', 'processing'); // Ready for pickup
         }
 
         const { data, error } = await query.order('created_at', { ascending: false });
 
         if (error) {
             addToast('Error loading orders', 'error');
+            console.error(error);
         } else {
             setOrders(data || []);
         }
@@ -141,7 +149,13 @@ export default function DeliveryOrdersPage() {
                                     </div>
 
                                     <div className="flex items-center justify-between pt-5 border-t border-gray-100">
-                                        <span className="text-xl font-bold text-gray-900">₹{order.total_amount}</span>
+                                        <div>
+                                            <p className="text-xs text-gray-500 mb-1">Total Amount</p>
+                                            <span className="text-xl font-bold text-gray-900">₹{order.total_amount}</span>
+                                            <span className="ml-3 text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded capitalize">
+                                                {order.payment_method || 'Card'}
+                                            </span>
+                                        </div>
                                         <div className="flex gap-3">
                                             {order.status === 'processing' && (
                                                 <button
@@ -160,7 +174,7 @@ export default function DeliveryOrdersPage() {
                                                 </button>
                                             )}
                                             <Link
-                                                to={`/admin/orders/${order.id}`}
+                                                to={`/delivery/orders/${order.id}`}
                                                 className="px-6 py-3 bg-gray-100 text-gray-700 rounded font-semibold text-base hover:bg-gray-200 transition-colors"
                                             >
                                                 View Details

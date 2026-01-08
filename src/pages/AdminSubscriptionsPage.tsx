@@ -1,7 +1,7 @@
 import AdminLayout from '../components/AdminLayout';
 import { useState, useEffect } from 'react';
 import { supabase } from '../supabase';
-import { Crown, Check, Plus, Edit2, Trash2 } from 'lucide-react';
+import { Crown, Check, Plus, Trash2 } from 'lucide-react';
 import { useToast } from '../hooks/useToast';
 import ToastContainer from '../components/Toast';
 
@@ -16,7 +16,7 @@ interface SubscriptionPlan {
 
 export default function AdminSubscriptionsPage() {
     const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [_loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
     const { toasts, addToast, removeToast } = useToast();
 
@@ -40,18 +40,8 @@ export default function AdminSubscriptionsPage() {
             .order('price');
 
         if (error) {
-            console.log('Error loading plans (table likely missing):', error);
-            // Default Mock Data if table missing
-            setPlans([
-                {
-                    id: '1',
-                    name: 'Grab Plus',
-                    price: 499,
-                    duration_months: 12,
-                    benefits: ['Free Delivery on all orders', 'Early access to sales', '5% Extra Discount'],
-                    is_active: true
-                }
-            ]);
+            console.error('Error loading plans:', error);
+            addToast('Failed to load plans', 'error');
         } else {
             setPlans(data || []);
         }
@@ -92,11 +82,6 @@ export default function AdminSubscriptionsPage() {
 
         if (error) {
             addToast(`Error: ${error.message}`, 'error');
-            // Mock success
-            const mockId = Math.random().toString(36).substr(2, 9);
-            setPlans([...plans, { id: mockId, ...newPlan }]);
-            addToast('Plan created (Local Mock)', 'success');
-            resetForm();
         } else {
             addToast('Plan created successfully', 'success');
             setPlans([...plans, data[0]]);
@@ -115,7 +100,6 @@ export default function AdminSubscriptionsPage() {
 
         if (error) {
             addToast('Error deleting plan', 'error');
-            setPlans(plans.filter(p => p.id !== id)); // Mock delete
         } else {
             addToast('Plan deleted', 'success');
             setPlans(plans.filter(p => p.id !== id));

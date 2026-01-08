@@ -51,8 +51,8 @@ export function useCart() {
             return false;
         }
 
-        // Check if product is in stock
-        if (!product.inStock) {
+        // Check if product is in stock (default to true if undefined)
+        if (product.inStock === false) {
             console.warn('⚠️ Product out of stock:', product.name);
             return false;
         }

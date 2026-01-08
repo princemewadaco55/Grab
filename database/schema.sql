@@ -91,6 +91,10 @@ ALTER TABLE order_items ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Users can view their own order items" ON order_items FOR SELECT 
   USING (EXISTS (SELECT 1 FROM orders WHERE orders.id = order_items.order_id AND orders.user_id = auth.uid()));
 
+CREATE POLICY "Users can insert their own order items" ON order_items FOR INSERT WITH CHECK (
+  EXISTS (SELECT 1 FROM orders WHERE orders.id = order_items.order_id AND orders.user_id = auth.uid())
+);
+
 -- Insert Sample Products
 INSERT INTO products (name, description, price, image, category, rating, reviews, in_stock, discount) VALUES
 ('Apple iPhone 15 Pro', 'Latest iPhone with A17 Pro chip and titanium design', 129900.00, 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=400', 'Electronics', 4.8, 1250, true, 10),

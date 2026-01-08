@@ -6,12 +6,12 @@ export default function AuthGatewayPage() {
         <div className="min-h-screen bg-[#f1f3f6] flex items-center justify-center p-8">
             <div className="w-full max-w-[1000px]">
                 {/* Header */}
-                <div className="text-center mb-14">
-                    <Link to="/" className="inline-block mb-5">
-                        <h1 className="text-4xl font-medium text-[#2874f0]">Grab</h1>
-                        <p className="text-sm text-[#878787] italic">Explore <span className="text-[#ffe500]">Plus</span></p>
+                <div className="text-center mb-16">
+                    <Link to="/" className="inline-block mb-6 transform hover:scale-105 transition-transform duration-300">
+                        <h1 className="text-5xl font-bold text-[#2874f0] tracking-tight">Grab<span className="text-slate-800">Portal</span></h1>
+                        <p className="text-sm text-slate-500 font-medium tracking-widest uppercase mt-2">Secure Access Gateway</p>
                     </Link>
-                    <p className="text-gray-600 text-lg mt-4">Select your portal to continue</p>
+                    <p className="text-slate-500 text-xl mt-4 font-light">Select your role to continue</p>
                 </div>
 
                 {/* Portal Cards */}
@@ -20,45 +20,45 @@ export default function AuthGatewayPage() {
                     {/* Customer Portal */}
                     <Link
                         to="/auth/customer"
-                        className="group bg-white shadow-[0_2px_4px_0_rgba(0,0,0,0.08)] hover:shadow-[0_6px_16px_0_rgba(0,0,0,0.12)] transition-all p-10 text-center rounded"
+                        className="group bg-white shadow-soft hover:shadow-xl hover:-translate-y-2 transition-all p-8 text-center rounded-3xl border border-slate-100/50"
                     >
-                        <div className="w-24 h-24 bg-blue-50 group-hover:bg-[#2874f0] transition-colors rounded-full flex items-center justify-center mx-auto mb-7">
+                        <div className="w-24 h-24 bg-blue-50 group-hover:bg-[#2874f0] transition-colors rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-sm">
                             <ShoppingBag className="text-[#2874f0] group-hover:text-white transition-colors" size={40} />
                         </div>
-                        <h2 className="text-xl font-medium text-gray-800 mb-3">Customer</h2>
-                        <p className="text-gray-500 text-base mb-6 leading-relaxed">Shop, track orders, and manage your account</p>
-                        <div className="text-[#2874f0] font-semibold text-base">
-                            Login / Sign Up →
+                        <h2 className="text-2xl font-bold text-slate-900 mb-3 tracking-tight">Customer</h2>
+                        <p className="text-slate-500 text-base mb-8 leading-relaxed font-medium">Shop millions of products, track orders, and manage your account</p>
+                        <div className="text-[#2874f0] font-bold text-lg flex items-center justify-center gap-2 group-hover:gap-3 transition-all">
+                            Login / Sign Up <span className="text-2xl">→</span>
                         </div>
                     </Link>
 
                     {/* Admin Portal */}
                     <Link
                         to="/auth/admin"
-                        className="group bg-white shadow-[0_2px_4px_0_rgba(0,0,0,0.08)] hover:shadow-[0_6px_16px_0_rgba(0,0,0,0.12)] transition-all p-10 text-center rounded"
+                        className="group bg-white shadow-soft hover:shadow-xl hover:-translate-y-2 transition-all p-8 text-center rounded-3xl border border-slate-100/50"
                     >
-                        <div className="w-24 h-24 bg-green-50 group-hover:bg-[#388e3c] transition-colors rounded-full flex items-center justify-center mx-auto mb-7">
+                        <div className="w-24 h-24 bg-green-50 group-hover:bg-[#388e3c] transition-colors rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-sm">
                             <Shield className="text-[#388e3c] group-hover:text-white transition-colors" size={40} />
                         </div>
-                        <h2 className="text-xl font-medium text-gray-800 mb-3">Admin</h2>
-                        <p className="text-gray-500 text-base mb-6 leading-relaxed">Manage products, orders, users and analytics</p>
-                        <div className="text-[#388e3c] font-semibold text-base">
-                            Access Dashboard →
+                        <h2 className="text-2xl font-bold text-slate-900 mb-3 tracking-tight">Admin</h2>
+                        <p className="text-slate-500 text-base mb-8 leading-relaxed font-medium">Manage inventory, orders, customers, and view analytics</p>
+                        <div className="text-[#388e3c] font-bold text-lg flex items-center justify-center gap-2 group-hover:gap-3 transition-all">
+                            Access Dashboard <span className="text-2xl">→</span>
                         </div>
                     </Link>
 
                     {/* Delivery Portal */}
                     <Link
                         to="/auth/delivery"
-                        className="group bg-white shadow-[0_2px_4px_0_rgba(0,0,0,0.08)] hover:shadow-[0_6px_16px_0_rgba(0,0,0,0.12)] transition-all p-10 text-center rounded"
+                        className="group bg-white shadow-soft hover:shadow-xl hover:-translate-y-2 transition-all p-8 text-center rounded-3xl border border-slate-100/50"
                     >
-                        <div className="w-24 h-24 bg-orange-50 group-hover:bg-[#fb641b] transition-colors rounded-full flex items-center justify-center mx-auto mb-7">
+                        <div className="w-24 h-24 bg-orange-50 group-hover:bg-[#fb641b] transition-colors rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-sm">
                             <Truck className="text-[#fb641b] group-hover:text-white transition-colors" size={40} />
                         </div>
-                        <h2 className="text-xl font-medium text-gray-800 mb-3">Delivery</h2>
-                        <p className="text-gray-500 text-base mb-6 leading-relaxed">View routes, manage deliveries, track earnings</p>
-                        <div className="text-[#fb641b] font-semibold text-base">
-                            Fleet Access →
+                        <h2 className="text-2xl font-bold text-slate-900 mb-3 tracking-tight">Delivery</h2>
+                        <p className="text-slate-500 text-base mb-8 leading-relaxed font-medium">View assigned routes, manage deliveries, and track earnings</p>
+                        <div className="text-[#fb641b] font-bold text-lg flex items-center justify-center gap-2 group-hover:gap-3 transition-all">
+                            Fleet Access <span className="text-2xl">→</span>
                         </div>
                     </Link>
 

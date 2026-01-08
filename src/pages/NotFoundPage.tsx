@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link } from 'react-router-dom';
 import { Home, Search, Ghost } from 'lucide-react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';

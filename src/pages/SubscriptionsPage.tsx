@@ -29,12 +29,17 @@ export default function SubscriptionsPage() {
 
     const loadData = async () => {
         // Fetch plans
-        const { data: plansData } = await supabase
+        const { data: plansData, error } = await supabase
             .from('subscription_plans')
             .select('*')
             .eq('is_active', true)
             .order('price', { ascending: true });
-        setPlans(plansData || []);
+
+        if (error) {
+            console.error('Error fetching plans:', error);
+        } else {
+            setPlans(plansData || []);
+        }
 
         // Fetch current user's subscription
         const { data: { user } } = await supabase.auth.getUser();

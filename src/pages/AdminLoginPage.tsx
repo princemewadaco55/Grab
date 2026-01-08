@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { useToast } from '../hooks/useToast';
 import ToastContainer from '../components/Toast';
+import { Shield, Mail, Lock, ArrowRight, ArrowLeft } from 'lucide-react';
 
 export default function AdminLoginPage() {
     const [isLogin, setIsLogin] = useState(true);
@@ -47,92 +48,91 @@ export default function AdminLoginPage() {
     };
 
     return (
-        <div className="min-h-screen bg-[#f1f3f6] flex items-center justify-center p-8">
-            <div className="w-full max-w-[800px] bg-white shadow-[0_2px_4px_0_rgba(0,0,0,0.08)] flex min-h-[520px]">
+        <div className="min-h-screen bg-[#f8fffa] flex items-center justify-center p-6 relative overflow-hidden">
+            {/* Animated Background */}
+            <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+                <div className="absolute top-[-10%] right-[-5%] w-[40%] h-[40%] bg-emerald-100/60 rounded-full blur-3xl animate-pulse" />
+                <div className="absolute bottom-[-10%] left-[-5%] w-[40%] h-[40%] bg-teal-100/60 rounded-full blur-3xl animate-pulse" />
+            </div>
 
-                {/* Left Panel - Green Admin Theme */}
-                <div
-                    className="hidden md:flex w-[45%] p-12 flex-col"
-                    style={{ backgroundColor: '#388e3c' }}
-                >
-                    <div className="mb-auto">
-                        <h2 className="text-white text-4xl font-medium mb-6 leading-snug">
-                            Admin Portal
-                        </h2>
-                        <p className="text-white/80 text-xl leading-relaxed">
-                            Manage products, orders, users, and store analytics
-                        </p>
+            <div className="w-full max-w-md bg-white/80 backdrop-blur-xl shadow-[0_20px_40px_-15px_rgba(16,185,129,0.1)] rounded-3xl p-8 sm:p-10 border border-emerald-100/50 relative z-10">
+                {/* Header */}
+                <div className="mb-10 text-center">
+                    <Link to="/login" className="inline-flex items-center gap-2 text-slate-400 hover:text-emerald-600 mb-8 transition-colors text-sm font-medium">
+                        <ArrowLeft size={16} /> Back to Portal
+                    </Link>
+
+                    <div className="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm">
+                        <Shield className="text-emerald-600" size={32} />
                     </div>
-                    <img
-                        src="https://static-assets-web.flixcart.com/fk-p-linchpin-web/fk-cp-zion/img/login_img_c4a81e.png"
-                        alt="Admin"
-                        className="w-48 mx-auto mt-auto opacity-90"
-                    />
+
+                    <h1 className="text-3xl font-bold text-slate-900 mb-2 tracking-tight">
+                        {isLogin ? 'Admin Portal' : 'Register Admin'}
+                    </h1>
+                    <p className="text-slate-500 text-base">
+                        {isLogin
+                            ? 'Secure access for store management'
+                            : 'Create a new administrative account'}
+                    </p>
                 </div>
 
-                {/* Right Panel - Form */}
-                <div className="flex-1 p-12 flex flex-col justify-center">
-
-                    <div className="md:hidden text-center mb-12">
-                        <h1 className="text-3xl font-medium text-[#388e3c] mb-3">Admin Portal</h1>
-                    </div>
-
-                    <form onSubmit={handleAuth}>
-
-                        <div className="mb-12">
-                            <label className="block text-sm text-gray-600 mb-3 font-medium tracking-wide">
-                                Admin Email
-                            </label>
+                <form onSubmit={handleAuth} className="space-y-5">
+                    <div className="space-y-1.5">
+                        <label className="text-sm font-semibold text-slate-700 ml-1">Admin Email</label>
+                        <div className="relative group">
+                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-600 transition-colors">
+                                <Mail size={20} />
+                            </div>
                             <input
                                 type="email"
                                 required
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className="w-full border-b-2 border-gray-300 focus:border-[#388e3c] py-3 text-lg outline-none transition-colors"
+                                className="w-full pl-12 pr-4 h-12 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all font-medium text-slate-900 placeholder:text-slate-400"
                                 placeholder="admin@company.com"
                             />
                         </div>
+                    </div>
 
-                        <div className="mb-10">
-                            <label className="block text-sm text-gray-600 mb-3 font-medium tracking-wide">
-                                Password
-                            </label>
+                    <div className="space-y-1.5">
+                        <label className="text-sm font-semibold text-slate-700 ml-1">Password</label>
+                        <div className="relative group">
+                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-600 transition-colors">
+                                <Lock size={20} />
+                            </div>
                             <input
                                 type="password"
                                 required
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className="w-full border-b-2 border-gray-300 focus:border-[#388e3c] py-3 text-lg outline-none transition-colors"
+                                className="w-full pl-12 pr-4 h-12 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all font-medium text-slate-900 placeholder:text-slate-400"
                                 placeholder="••••••••"
                                 minLength={6}
                             />
                         </div>
-
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="w-full h-14 bg-[#388e3c] text-white text-base font-semibold rounded shadow-md hover:bg-[#2e7d32] transition-colors disabled:opacity-70 uppercase tracking-wider"
-                        >
-                            {loading ? 'Please wait...' : (isLogin ? 'Access Dashboard' : 'Create Account')}
-                        </button>
-                    </form>
-
-                    <div className="mt-12 pt-8 border-t border-gray-200 flex items-center justify-between">
-                        <button
-                            type="button"
-                            onClick={() => navigate('/login')}
-                            className="text-gray-500 text-base hover:text-[#388e3c] transition-colors"
-                        >
-                            ← Back to Portal
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setIsLogin(!isLogin)}
-                            className="text-[#388e3c] text-base font-semibold"
-                        >
-                            {isLogin ? 'New Admin? Sign Up' : 'Have Account? Login'}
-                        </button>
                     </div>
+
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/40 hover:-translate-y-0.5 transition-all active:translate-y-0 disabled:opacity-70 flex items-center justify-center gap-2 group mt-2"
+                    >
+                        {loading ? 'Verifying...' : (
+                            <>
+                                {isLogin ? 'Access Dashboard' : 'Create Account'}
+                                <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+                            </>
+                        )}
+                    </button>
+                </form>
+
+                <div className="mt-8 pt-8 border-t border-slate-100 text-center">
+                    <button
+                        onClick={() => setIsLogin(!isLogin)}
+                        className="text-emerald-600 font-bold hover:text-emerald-700 hover:underline transition-colors focus:outline-none"
+                    >
+                        {isLogin ? 'Register New Admin' : 'Back to Login'}
+                    </button>
                 </div>
             </div>
 

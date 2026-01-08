@@ -1,22 +1,26 @@
+import { useState, useEffect } from 'react';
+import { Search, User, ShieldAlert, CheckCircle, XCircle, Filter } from 'lucide-react';
 import AdminLayout from '../components/AdminLayout';
-import { useEffect, useState } from 'react';
-import { Search, Mail, ShoppingBag } from 'lucide-react';
+import { fetchUsers, updateUserStatus } from '../services/adminService';
 import { useToast } from '../hooks/useToast';
 import ToastContainer from '../components/Toast';
 
-interface User {
+interface Profile {
     id: string;
     email: string;
+    full_name: string;
+    role: string;
+    status: string;
+    is_banned: boolean;
     created_at: string;
-    user_metadata?: {
-        full_name?: string;
-    };
+    subscription_tier?: string;
 }
 
 export default function AdminUsersPage() {
-    const [users] = useState<User[]>([]);
+    const [users, setUsers] = useState<Profile[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
+    const [roleFilter, setRoleFilter] = useState('all');
     const { toasts, addToast, removeToast } = useToast();
 
     useEffect(() => {
@@ -24,101 +28,184 @@ export default function AdminUsersPage() {
     }, []);
 
     const loadUsers = async () => {
-        setLoading(true);
-        // Note: Getting all users requires admin API access
-        // This is a placeholder - you'll need to implement proper user fetching
-        // For now, we'll show a message
-        setLoading(false);
-        addToast('User management requires admin API setup', 'info');
+        try {
+            setLoading(true);
+            const data = await fetchUsers();
+            setUsers(data);
+        } catch (error) {
+            addToast('Error loading users', 'error');
+        } finally {
+            setLoading(false);
+        }
     };
 
-    const filteredUsers = users.filter(user =>
-        user.email?.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const handleToggleBan = async (userId: string, currentBanned: boolean) => {
+        try {
+            const newBannedState = !currentBanned;
+            await updateUserStatus(userId, {
+                is_banned: newBannedState,
+                status: newBannedState ? 'banned' : 'active'
+            });
+
+            setUsers(users.map(u =>
+                u.id === userId ? { ...u, is_banned: newBannedState, status: newBannedState ? 'banned' : 'active' } : u
+            ));
+
+            addToast(`User ${newBannedState ? 'banned' : 'unbanned'} successfully`, 'success');
+        } catch (error) {
+            addToast('Error updating user status', 'error');
+        }
+    };
+
+    const handleChangeRole = async (userId: string, newRole: string) => {
+        try {
+            await updateUserStatus(userId, { role: newRole });
+            setUsers(users.map(u => u.id === userId ? { ...u, role: newRole } : u));
+            addToast(`Role updated to ${newRole}`, 'success');
+        } catch (error) {
+            addToast('Error updating role', 'error');
+        }
+    };
+
+    const filteredUsers = users.filter(user => {
+        const matchesSearch =
+            user.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            user.full_name?.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesRole = roleFilter === 'all' || user.role === roleFilter;
+        return matchesSearch && matchesRole;
+    });
+
+    const getRoleBadge = (role: string) => {
+        switch (role) {
+            case 'admin':
+                return <span className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-bold uppercase">Admin</span>;
+            case 'delivery':
+                return <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold uppercase">Delivery</span>;
+            default:
+                return <span className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-xs font-bold uppercase">Customer</span>;
+        }
+    };
 
     return (
         <AdminLayout>
-            <div className="space-y-8 p-8">
+            <div className="space-y-6">
                 <div>
-                    <h1 className="text-2xl font-semibold text-gray-900 mb-2">Users</h1>
-                    <p className="text-base text-gray-500">Manage registered users</p>
+                    <h2 className="text-3xl font-bold text-slate-900 tracking-tight">User Management</h2>
+                    <p className="text-slate-500 text-lg mt-1">Manage platform users, roles, and status</p>
                 </div>
 
-                {/* Search */}
-                <div className="bg-white rounded shadow-[0_2px_4px_0_rgba(0,0,0,0.08)] p-6 border border-gray-100">
-                    <div className="relative">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                {/* Filters Row */}
+                <div className="flex flex-col md:flex-row gap-4">
+                    <div className="relative flex-1">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
                         <input
                             type="text"
-                            placeholder="Search users by email..."
+                            placeholder="Search by name or email..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-12 pr-4 py-3 h-14 rounded border-2 border-gray-200 focus:border-[#2874f0] outline-none text-base"
+                            className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all shadow-soft"
                         />
+                    </div>
+                    <div className="flex gap-2">
+                        <select
+                            value={roleFilter}
+                            onChange={(e) => setRoleFilter(e.target.value)}
+                            className="px-4 py-3 bg-white border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all shadow-soft min-w-[150px]"
+                        >
+                            <option value="all">All Roles</option>
+                            <option value="customer">Customers</option>
+                            <option value="delivery">Delivery</option>
+                            <option value="admin">Admins</option>
+                        </select>
+                        <button
+                            onClick={loadUsers}
+                            className="p-3 bg-white border border-slate-200 rounded-2xl hover:bg-slate-50 transition-all shadow-soft"
+                        >
+                            <Filter className="w-5 h-5 text-slate-600" />
+                        </button>
                     </div>
                 </div>
 
                 {/* Users Table */}
-                <div className="bg-white rounded shadow-[0_2px_4px_0_rgba(0,0,0,0.08)] border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-3xl shadow-soft border border-slate-100/50 overflow-hidden">
                     {loading ? (
                         <div className="flex items-center justify-center h-64">
-                            <div className="animate-spin h-10 w-10 border-3 border-[#2874f0] rounded-full border-t-transparent" />
+                            <div className="animate-spin h-8 w-8 border-3 border-primary-500 rounded-full border-t-transparent" />
                         </div>
-                    ) : users.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center h-64 text-gray-500">
-                            <ShoppingBag size={48} className="mb-4 text-gray-300" />
-                            <p className="text-lg font-semibold text-gray-900 mb-2">User Management Coming Soon</p>
-                            <p className="text-sm text-gray-500 max-w-md text-center">
-                                User management requires admin API setup in Supabase.
-                                You can view users in the Supabase dashboard for now.
-                            </p>
-                            <a
-                                href="https://supabase.com"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="mt-6 px-8 py-4 bg-[#2874f0] text-white rounded font-semibold text-base uppercase hover:shadow-lg transition-shadow"
-                            >
-                                Open Supabase Dashboard
-                            </a>
+                    ) : filteredUsers.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center h-64 text-slate-500">
+                            <User size={48} className="mb-4 text-slate-200" />
+                            <p className="text-lg font-semibold text-slate-900">No users found</p>
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
-                            <table className="w-full">
-                                <thead className="bg-gray-50 border-b border-gray-100">
+                            <table className="w-full text-left">
+                                <thead className="bg-slate-50 border-b border-slate-100">
                                     <tr>
-                                        <th className="text-left py-4 px-6 text-sm font-semibold text-gray-600 uppercase">User</th>
-                                        <th className="text-left py-4 px-6 text-sm font-semibold text-gray-600 uppercase">Email</th>
-                                        <th className="text-left py-4 px-6 text-sm font-semibold text-gray-600 uppercase">Joined</th>
-                                        <th className="text-left py-4 px-6 text-sm font-semibold text-gray-600 uppercase">Actions</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">User</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Role</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Status</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Joined</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody className="divide-y divide-slate-50">
                                     {filteredUsers.map((user) => (
-                                        <tr key={user.id} className="border-t border-gray-100 hover:bg-gray-50">
-                                            <td className="py-5 px-6">
-                                                <div className="flex items-center gap-4">
-                                                    <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-[#2874f0] font-semibold">
-                                                        {user.email?.[0].toUpperCase()}
+                                        <tr key={user.id} className="hover:bg-slate-50/50 transition-colors group">
+                                            <td className="px-6 py-5">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center text-primary-700 font-bold shrink-0">
+                                                        {user.full_name?.charAt(0) || user.email?.charAt(0).toUpperCase()}
                                                     </div>
-                                                    <div>
-                                                        <p className="font-semibold text-base text-gray-900">{user.user_metadata?.full_name || 'User'}</p>
-                                                        <p className="text-sm text-gray-500">ID: {user.id.slice(0, 8)}</p>
+                                                    <div className="min-w-0">
+                                                        <p className="font-bold text-slate-900 truncate">{user.full_name || 'Anonymous'}</p>
+                                                        <p className="text-xs text-slate-500 truncate">{user.email}</p>
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="py-5 px-6">
-                                                <div className="flex items-center gap-2">
-                                                    <Mail size={16} className="text-gray-400" />
-                                                    <span className="text-base text-gray-600">{user.email}</span>
+                                            <td className="px-6 py-5">
+                                                {getRoleBadge(user.role)}
+                                            </td>
+                                            <td className="px-6 py-5">
+                                                {user.is_banned ? (
+                                                    <div className="flex items-center gap-1.5 text-red-600 font-semibold text-sm">
+                                                        <ShieldAlert className="w-4 h-4" />
+                                                        Banned
+                                                    </div>
+                                                ) : (
+                                                    <div className="flex items-center gap-1.5 text-green-600 font-semibold text-sm">
+                                                        <CheckCircle className="w-4 h-4" />
+                                                        Active
+                                                    </div>
+                                                )}
+                                            </td>
+                                            <td className="px-6 py-5 text-sm text-slate-500">
+                                                {new Date(user.created_at).toLocaleDateString('en-IN', {
+                                                    day: 'numeric', month: 'short', year: 'numeric'
+                                                })}
+                                            </td>
+                                            <td className="px-6 py-5 text-right">
+                                                <div className="flex justify-end gap-2">
+                                                    <select
+                                                        value={user.role}
+                                                        onChange={(e) => handleChangeRole(user.id, e.target.value)}
+                                                        className="text-xs px-2 py-1 bg-slate-100 border border-slate-200 rounded-lg outline-none focus:border-primary-500"
+                                                    >
+                                                        <option value="customer">Customer</option>
+                                                        <option value="delivery">Delivery</option>
+                                                        <option value="admin">Admin</option>
+                                                    </select>
+                                                    <button
+                                                        onClick={() => handleToggleBan(user.id, user.is_banned)}
+                                                        className={`p-2 rounded-xl border transition-all ${user.is_banned
+                                                            ? 'border-green-100 bg-green-50 text-green-600 hover:bg-green-100'
+                                                            : 'border-red-100 bg-red-50 text-red-600 hover:bg-red-100'
+                                                            }`}
+                                                        title={user.is_banned ? "Unban User" : "Ban User"}
+                                                    >
+                                                        {user.is_banned ? <CheckCircle className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
+                                                    </button>
                                                 </div>
-                                            </td>
-                                            <td className="py-5 px-6 text-base text-gray-600">
-                                                {new Date(user.created_at).toLocaleDateString()}
-                                            </td>
-                                            <td className="py-5 px-6">
-                                                <button className="px-6 py-3 rounded bg-blue-50 text-[#2874f0] font-semibold text-base hover:bg-blue-100 transition-colors">
-                                                    View Details
-                                                </button>
                                             </td>
                                         </tr>
                                     ))}

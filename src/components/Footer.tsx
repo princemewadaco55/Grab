@@ -1,134 +1,114 @@
+import { Link } from 'react-router-dom';
 import { Facebook, Twitter, Instagram, Youtube, Mail, Phone, MapPin } from 'lucide-react';
-import { Link } from 'react-router';
 
 export default function Footer() {
+    const links = {
+        shop: [
+            { name: 'All Products', path: '/category/all' },
+            { name: 'New Arrivals', path: '/category/new' },
+            { name: 'Best Sellers', path: '/category/popular' },
+            { name: 'Deals', path: '/search?q=deals' },
+        ],
+        support: [
+            { name: 'Help Center', path: '/help' },
+            { name: 'Track Order', path: '/orders' },
+            { name: 'Shipping Info', path: '/shipping' },
+            { name: 'Returns', path: '/returns' },
+        ],
+        company: [
+            { name: 'About Us', path: '/about' },
+            { name: 'Careers', path: '/careers' },
+            { name: 'Contact', path: '/contact' },
+            { name: 'Blog', path: '/blog' },
+        ],
+    };
+
     return (
-        <footer className="bg-gray-900 text-gray-300">
+        <footer className="bg-gray-900 text-white mt-auto">
             {/* Main Footer */}
-            <div className="mx-auto max-w-7xl px-6 py-12 md:py-16">
-                <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-                    {/* Brand */}
-                    <div>
-                        <h3 className="mb-4 text-2xl font-extrabold text-white">
-                            Grab
-                        </h3>
-                        <p className="mb-4 text-sm leading-relaxed text-gray-400">
-                            Your one-stop destination for amazing products at unbeatable prices.
-                            Shop with confidence and enjoy fast, reliable delivery.
+            <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-16 sm:py-20 lg:py-24">
+                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-16">
+                    {/* Brand Column */}
+                    <div className="col-span-2 sm:col-span-2 lg:col-span-2">
+                        <Link to="/" className="inline-flex items-center gap-2.5 mb-4">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center shadow-lg">
+                                <span className="text-white font-extrabold text-lg sm:text-xl">G</span>
+                            </div>
+                            <span className="font-extrabold text-xl sm:text-2xl tracking-tight">Grab</span>
+                        </Link>
+                        <p className="text-gray-400 text-sm leading-relaxed mb-5 max-w-xs">
+                            Your ultimate destination for quality products at unbeatable prices.
                         </p>
-                        <div className="flex gap-3">
-                            <a
-                                href="#"
-                                className="rounded-full bg-gray-800 p-2 transition-all hover:bg-primary-600 hover:scale-110 active:scale-95"
-                                aria-label="Facebook"
-                            >
-                                <Facebook size={18} />
+
+                        {/* Contact Info */}
+                        <div className="space-y-2 mb-5 text-sm">
+                            <a href="mailto:support@grab.com" className="flex items-center gap-2.5 text-gray-400 hover:text-white transition-colors">
+                                <Mail className="w-4 h-4 text-primary-400 flex-shrink-0" />
+                                <span>support@grab.com</span>
                             </a>
-                            <a
-                                href="#"
-                                className="rounded-full bg-gray-800 p-2 transition-all hover:bg-primary-600 hover:scale-110 active:scale-95"
-                                aria-label="Twitter"
-                            >
-                                <Twitter size={18} />
+                            <a href="tel:+911800123456" className="flex items-center gap-2.5 text-gray-400 hover:text-white transition-colors">
+                                <Phone className="w-4 h-4 text-primary-400 flex-shrink-0" />
+                                <span>1800-123-4567</span>
                             </a>
-                            <a
-                                href="#"
-                                className="rounded-full bg-gray-800 p-2 transition-all hover:bg-pink-600 hover:scale-110 active:scale-95"
-                                aria-label="Instagram"
-                            >
-                                <Instagram size={18} />
-                            </a>
-                            <a
-                                href="#"
-                                className="rounded-full bg-gray-800 p-2 transition-all hover:bg-red-600 hover:scale-110 active:scale-95"
-                                aria-label="YouTube"
-                            >
-                                <Youtube size={18} />
-                            </a>
+                            <div className="flex items-center gap-2.5 text-gray-400">
+                                <MapPin className="w-4 h-4 text-primary-400 flex-shrink-0" />
+                                <span>Mumbai, India</span>
+                            </div>
+                        </div>
+
+                        {/* Social Links */}
+                        <div className="flex gap-2">
+                            {[Facebook, Twitter, Instagram, Youtube].map((Icon, i) => (
+                                <a
+                                    key={i}
+                                    href="#"
+                                    className="w-8 h-8 bg-gray-800 hover:bg-primary-600 rounded-lg flex items-center justify-center transition-colors"
+                                >
+                                    <Icon className="w-4 h-4" />
+                                </a>
+                            ))}
                         </div>
                     </div>
 
-                    {/* Quick Links */}
+                    {/* Shop Links */}
                     <div>
-                        <h4 className="mb-4 text-sm font-bold uppercase tracking-wide text-white">
-                            Quick Links
-                        </h4>
-                        <ul className="space-y-2 text-sm">
-                            <li>
-                                <a href="#" className="transition-colors hover:text-primary-400">
-                                    About Us
-                                </a>
-                            </li>
-                            <li>
-                                <a href="#" className="transition-colors hover:text-primary-400">
-                                    Contact
-                                </a>
-                            </li>
-                            <li>
-                                <a href="#" className="transition-colors hover:text-primary-400">
-                                    FAQs
-                                </a>
-                            </li>
-                            <li>
-                                <a href="#" className="transition-colors hover:text-primary-400">
-                                    Shipping Info
-                                </a>
-                            </li>
-                            <li>
-                                <a href="#" className="transition-colors hover:text-primary-400">
-                                    Returns & Refunds
-                                </a>
-                            </li>
+                        <h4 className="font-semibold text-sm sm:text-base mb-3 sm:mb-4">Shop</h4>
+                        <ul className="space-y-2">
+                            {links.shop.map((link) => (
+                                <li key={link.name}>
+                                    <Link to={link.path} className="text-gray-400 hover:text-primary-400 transition-colors text-sm">
+                                        {link.name}
+                                    </Link>
+                                </li>
+                            ))}
                         </ul>
                     </div>
 
-                    {/* Categories */}
+                    {/* Support Links */}
                     <div>
-                        <h4 className="mb-4 text-sm font-bold uppercase tracking-wide text-white">
-                            Categories
-                        </h4>
-                        <ul className="space-y-2 text-sm">
-                            <li>
-                                <Link to="/category/electronics" className="transition-colors hover:text-primary-400">
-                                    Electronics
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/category/fashion" className="transition-colors hover:text-primary-400">
-                                    Fashion
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/category/groceries" className="transition-colors hover:text-primary-400">
-                                    Groceries
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/category/home-living" className="transition-colors hover:text-primary-400">
-                                    Home & Living
-                                </Link>
-                            </li>
+                        <h4 className="font-semibold text-sm sm:text-base mb-3 sm:mb-4">Support</h4>
+                        <ul className="space-y-2">
+                            {links.support.map((link) => (
+                                <li key={link.name}>
+                                    <Link to={link.path} className="text-gray-400 hover:text-primary-400 transition-colors text-sm">
+                                        {link.name}
+                                    </Link>
+                                </li>
+                            ))}
                         </ul>
                     </div>
 
-                    {/* Contact */}
+                    {/* Company Links */}
                     <div>
-                        <h4 className="mb-4 text-sm font-bold uppercase tracking-wide text-white">
-                            Contact Us
-                        </h4>
-                        <ul className="space-y-3 text-sm">
-                            <li className="flex items-start gap-3">
-                                <MapPin size={18} className="mt-0.5 flex-shrink-0 text-primary-400" />
-                                <span>123 Shopping Street, Mumbai, India</span>
-                            </li>
-                            <li className="flex items-center gap-3">
-                                <Phone size={18} className="flex-shrink-0 text-primary-400" />
-                                <span>+91 1234567890</span>
-                            </li>
-                            <li className="flex items-center gap-3">
-                                <Mail size={18} className="flex-shrink-0 text-primary-400" />
-                                <span>support@grab.com</span>
-                            </li>
+                        <h4 className="font-semibold text-sm sm:text-base mb-3 sm:mb-4">Company</h4>
+                        <ul className="space-y-2">
+                            {links.company.map((link) => (
+                                <li key={link.name}>
+                                    <Link to={link.path} className="text-gray-400 hover:text-primary-400 transition-colors text-sm">
+                                        {link.name}
+                                    </Link>
+                                </li>
+                            ))}
                         </ul>
                     </div>
                 </div>
@@ -136,21 +116,15 @@ export default function Footer() {
 
             {/* Bottom Bar */}
             <div className="border-t border-gray-800">
-                <div className="mx-auto max-w-7xl px-6 py-6">
-                    <div className="flex flex-col items-center justify-between gap-4 text-sm md:flex-row">
-                        <p className="text-gray-400">
-                            © 2025 Grab. All rights reserved.
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+                    <div className="flex flex-col sm:flex-row justify-between items-center gap-3 text-center sm:text-left">
+                        <p className="text-gray-500 text-xs sm:text-sm">
+                            © {new Date().getFullYear()} Grab. All rights reserved.
                         </p>
-                        <div className="flex gap-6">
-                            <a href="#" className="transition-colors hover:text-primary-400">
-                                Privacy Policy
-                            </a>
-                            <a href="#" className="transition-colors hover:text-primary-400">
-                                Terms of Service
-                            </a>
-                            <a href="#" className="transition-colors hover:text-primary-400">
-                                Cookie Policy
-                            </a>
+                        <div className="flex flex-wrap justify-center gap-4 sm:gap-6 text-xs sm:text-sm">
+                            <a href="#" className="text-gray-400 hover:text-white transition-colors">Privacy</a>
+                            <a href="#" className="text-gray-400 hover:text-white transition-colors">Terms</a>
+                            <a href="#" className="text-gray-400 hover:text-white transition-colors">Cookies</a>
                         </div>
                     </div>
                 </div>

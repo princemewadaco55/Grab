@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { useToast } from '../hooks/useToast';
 import ToastContainer from '../components/Toast';
+import { Truck, Mail, Lock, ArrowRight, ArrowLeft } from 'lucide-react';
 
 export default function DeliveryLoginPage() {
     const [isLogin, setIsLogin] = useState(true);
@@ -47,92 +48,91 @@ export default function DeliveryLoginPage() {
     };
 
     return (
-        <div className="min-h-screen bg-[#f1f3f6] flex items-center justify-center p-8">
-            <div className="w-full max-w-[800px] bg-white shadow-[0_2px_4px_0_rgba(0,0,0,0.08)] flex min-h-[520px]">
+        <div className="min-h-screen bg-[#fffbf8] flex items-center justify-center p-6 relative overflow-hidden">
+            {/* Animated Background */}
+            <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+                <div className="absolute top-[-10%] left-[-5%] w-[40%] h-[40%] bg-orange-100/60 rounded-full blur-3xl animate-pulse" />
+                <div className="absolute bottom-[-10%] right-[-5%] w-[40%] h-[40%] bg-amber-100/60 rounded-full blur-3xl animate-pulse" />
+            </div>
 
-                {/* Left Panel - Orange Delivery Theme */}
-                <div
-                    className="hidden md:flex w-[45%] p-12 flex-col"
-                    style={{ backgroundColor: '#fb641b' }}
-                >
-                    <div className="mb-auto">
-                        <h2 className="text-white text-4xl font-medium mb-6 leading-snug">
-                            Delivery Partner
-                        </h2>
-                        <p className="text-white/90 text-xl leading-relaxed">
-                            Join our delivery fleet. View orders, update status, and track earnings
-                        </p>
+            <div className="w-full max-w-md bg-white/80 backdrop-blur-xl shadow-[0_20px_40px_-15px_rgba(251,100,27,0.1)] rounded-3xl p-8 sm:p-10 border border-orange-100/50 relative z-10">
+                {/* Header */}
+                <div className="mb-10 text-center">
+                    <Link to="/login" className="inline-flex items-center gap-2 text-slate-400 hover:text-[#fb641b] mb-8 transition-colors text-sm font-medium">
+                        <ArrowLeft size={16} /> Back to Portal
+                    </Link>
+
+                    <div className="w-16 h-16 bg-orange-50 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm">
+                        <Truck className="text-[#fb641b]" size={32} />
                     </div>
-                    <img
-                        src="https://static-assets-web.flixcart.com/fk-p-linchpin-web/fk-cp-zion/img/login_img_c4a81e.png"
-                        alt="Delivery"
-                        className="w-48 mx-auto mt-auto opacity-90"
-                    />
+
+                    <h1 className="text-3xl font-bold text-slate-900 mb-2 tracking-tight">
+                        {isLogin ? 'Delivery Partner' : 'Join the Fleet'}
+                    </h1>
+                    <p className="text-slate-500 text-base">
+                        {isLogin
+                            ? 'Login to view routes and earnings'
+                            : 'Sign up to start delivering today'}
+                    </p>
                 </div>
 
-                {/* Right Panel - Form */}
-                <div className="flex-1 p-12 flex flex-col justify-center">
-
-                    <div className="md:hidden text-center mb-12">
-                        <h1 className="text-3xl font-medium text-[#fb641b] mb-3">Delivery Partner</h1>
-                    </div>
-
-                    <form onSubmit={handleAuth}>
-
-                        <div className="mb-12">
-                            <label className="block text-sm text-gray-600 mb-3 font-medium tracking-wide">
-                                Driver Email
-                            </label>
+                <form onSubmit={handleAuth} className="space-y-5">
+                    <div className="space-y-1.5">
+                        <label className="text-sm font-semibold text-slate-700 ml-1">Driver Email</label>
+                        <div className="relative group">
+                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#fb641b] transition-colors">
+                                <Mail size={20} />
+                            </div>
                             <input
                                 type="email"
                                 required
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className="w-full border-b-2 border-gray-300 focus:border-[#fb641b] py-3 text-lg outline-none transition-colors"
+                                className="w-full pl-12 pr-4 h-12 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all font-medium text-slate-900 placeholder:text-slate-400"
                                 placeholder="driver@email.com"
                             />
                         </div>
+                    </div>
 
-                        <div className="mb-10">
-                            <label className="block text-sm text-gray-600 mb-3 font-medium tracking-wide">
-                                Password
-                            </label>
+                    <div className="space-y-1.5">
+                        <label className="text-sm font-semibold text-slate-700 ml-1">Password</label>
+                        <div className="relative group">
+                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#fb641b] transition-colors">
+                                <Lock size={20} />
+                            </div>
                             <input
                                 type="password"
                                 required
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className="w-full border-b-2 border-gray-300 focus:border-[#fb641b] py-3 text-lg outline-none transition-colors"
+                                className="w-full pl-12 pr-4 h-12 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all font-medium text-slate-900 placeholder:text-slate-400"
                                 placeholder="••••••••"
                                 minLength={6}
                             />
                         </div>
-
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="w-full h-14 bg-[#fb641b] text-white text-base font-semibold rounded shadow-md hover:bg-[#f85506] transition-colors disabled:opacity-70 uppercase tracking-wider"
-                        >
-                            {loading ? 'Connecting...' : (isLogin ? 'Start Route' : 'Register')}
-                        </button>
-                    </form>
-
-                    <div className="mt-12 pt-8 border-t border-gray-200 flex items-center justify-between">
-                        <button
-                            type="button"
-                            onClick={() => navigate('/login')}
-                            className="text-gray-500 text-base hover:text-[#fb641b] transition-colors"
-                        >
-                            ← Back to Portal
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setIsLogin(!isLogin)}
-                            className="text-[#fb641b] text-base font-semibold"
-                        >
-                            {isLogin ? 'New Driver? Sign Up' : 'Already registered? Login'}
-                        </button>
                     </div>
+
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full h-12 bg-[#fb641b] hover:bg-[#f85506] text-white font-bold rounded-xl shadow-lg shadow-orange-500/30 hover:shadow-orange-500/40 hover:-translate-y-0.5 transition-all active:translate-y-0 disabled:opacity-70 flex items-center justify-center gap-2 group mt-2"
+                    >
+                        {loading ? 'Connecting...' : (
+                            <>
+                                {isLogin ? 'Start Route' : 'Register'}
+                                <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+                            </>
+                        )}
+                    </button>
+                </form>
+
+                <div className="mt-8 pt-8 border-t border-slate-100 text-center">
+                    <button
+                        onClick={() => setIsLogin(!isLogin)}
+                        className="text-[#fb641b] font-bold hover:text-[#e45b18] hover:underline transition-colors focus:outline-none"
+                    >
+                        {isLogin ? 'New Driver? Sign Up' : 'Back to Login'}
+                    </button>
                 </div>
             </div>
 

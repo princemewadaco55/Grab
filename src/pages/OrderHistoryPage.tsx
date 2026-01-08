@@ -1,157 +1,170 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { Clock, Package, ShoppingBag, Search, Download } from 'lucide-react';
-import Footer from '../components/Footer';
-import Header from '../components/Header';
-import AccountSidebar from '../components/AccountSidebar';
-import { supabase } from '../supabase';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Package, Clock, CheckCircle, Truck, ChevronRight, ArrowRight, XCircle } from 'lucide-react';
+import { supabase } from '../supabase';
+import Header from '../components/Header';
+import Footer from '../components/Footer';
+import { useCart } from '../hooks/useCart';
 import { useToast } from '../hooks/useToast';
-import ToastContainer from '../components/Toast';
+
+interface Order {
+    id: string;
+    total_amount: number;
+    status: string;
+    created_at: string;
+    items?: any[];
+}
 
 export default function OrderHistoryPage() {
-    const [orders, setOrders] = useState<any[]>([]);
-    const [user, setUser] = useState<any>(null);
+    const [orders, setOrders] = useState<Order[]>([]);
     const [loading, setLoading] = useState(true);
-    const { toasts, removeToast } = useToast();
-    const navigate = useNavigate();
+    const { itemCount } = useCart();
+    const { addToast } = useToast();
 
     useEffect(() => {
-        const fetchOrders = async () => {
-            const { data: { user } } = await supabase.auth.getUser();
-            if (!user) {
-                navigate('/login');
-                return;
-            }
-            setUser(user);
+        loadOrders();
+    }, []);
 
-            const { data } = await supabase
-                .from('orders')
-                .select(`
-                    *,
-                    order_items (
-                        *,
-                        products (*)
-                    )
-                `)
-                .eq('user_id', user.id)
-                .order('created_at', { ascending: false });
+    const loadOrders = async () => {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
 
-            if (data) setOrders(data);
-            setLoading(false);
-        };
-        fetchOrders();
-    }, [navigate]);
+        const { data } = await supabase
+            .from('orders')
+            .select('*, order_items(*)')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false });
 
-    const getStatusStyle = (status: string) => {
-        switch (status.toLowerCase()) {
-            case 'delivered': return 'bg-green-100 text-green-700';
-            case 'shipped': return 'bg-blue-100 text-blue-700';
-            case 'pending': return 'bg-yellow-100 text-yellow-700';
-            case 'cancelled': return 'bg-red-100 text-red-700';
-            default: return 'bg-gray-100 text-gray-700';
+        if (data) setOrders(data);
+        setLoading(false);
+    };
+
+    const cancelOrder = async (orderId: string) => {
+        if (!confirm('Are you sure you want to cancel this order?')) return;
+
+        const { error } = await supabase
+            .from('orders')
+            .update({ status: 'cancelled' })
+            .eq('id', orderId);
+
+        if (error) {
+            addToast('Failed to cancel order', 'error');
+        } else {
+            addToast('Order cancelled successfully', 'success');
+            setOrders(orders.map(o => o.id === orderId ? { ...o, status: 'cancelled' } : o));
         }
+    };
+
+    const statusConfig: Record<string, { icon: any; label: string; color: string; bg: string; border: string }> = {
+        pending: { icon: Clock, label: 'Pending', color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-100' },
+        processing: { icon: Package, label: 'Processing', color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-100' },
+        shipped: { icon: Truck, label: 'Shipped', color: 'text-purple-600', bg: 'bg-purple-50', border: 'border-purple-100' },
+        delivered: { icon: CheckCircle, label: 'Delivered', color: 'text-green-600', bg: 'bg-green-50', border: 'border-green-100' },
+        cancelled: { icon: XCircle, label: 'Cancelled', color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-100' },
     };
 
     if (loading) {
         return (
-            <div className="flex h-screen items-center justify-center bg-[#f1f3f6]">
-                <div className="h-10 w-10 animate-spin rounded-full border-3 border-[#2874f0] border-t-transparent"></div>
+            <div className="min-h-screen flex items-center justify-center bg-gray-50">
+                <div className="w-8 h-8 border-4 border-primary-600 border-t-transparent rounded-full animate-spin" />
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-[#f1f3f6] flex flex-col">
-            <Header cartItemCount={0} />
-            {/* Spacer for fixed header */}
-            <div className="h-[72px]" />
+        <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
+            <Header cartItemCount={itemCount} />
+            <div className="h-24 md:h-32" />
 
-            <main className="flex-1 py-10">
-                <div className="mx-auto max-w-[1200px] px-6">
-                    <div className="flex flex-col lg:flex-row gap-6">
-                        <AccountSidebar user={user} />
+            <main className="flex-1 py-8 md:py-12">
+                <div className="max-w-4xl mx-auto px-4 sm:px-6">
+                    <div className="flex items-center justify-between mb-8">
+                        <div>
+                            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">My Orders</h1>
+                            <p className="text-gray-500 mt-1">Track and manage your recent purchases</p>
+                        </div>
+                    </div>
 
-                        <div className="flex-1">
-                            {/* Header with Search */}
-                            <div className="bg-white shadow-[0_2px_4px_0_rgba(0,0,0,0.08)] rounded p-6 mb-6">
-                                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                    <div className="flex items-center gap-3">
-                                        <Clock className="text-[#2874f0]" size={24} />
-                                        <h1 className="text-xl font-semibold text-gray-900">Order History</h1>
-                                    </div>
-                                    <div className="relative">
-                                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-                                        <input
-                                            className="pl-12 pr-4 py-3 h-12 rounded border-2 border-gray-200 focus:border-[#2874f0] outline-none text-base w-full md:w-64"
-                                            placeholder="Search orders..."
-                                        />
-                                    </div>
-                                </div>
+                    {orders.length === 0 ? (
+                        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-12 text-center">
+                            <div className="w-20 h-20 bg-primary-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <Package className="w-10 h-10 text-primary-600" />
                             </div>
+                            <h2 className="text-xl font-bold text-gray-900 mb-2">No orders yet</h2>
+                            <p className="text-gray-500 mb-8 max-w-sm mx-auto">Looks like you haven't placed any orders yet. Start shopping to find amazing deals!</p>
+                            <Link to="/" className="inline-flex items-center gap-2 px-8 py-3 bg-primary-600 text-white font-semibold rounded-xl hover:bg-primary-700 transition-all hover:scale-105 active:scale-95 shadow-lg shadow-primary-600/20">
+                                Start Shopping <ArrowRight className="w-5 h-5" />
+                            </Link>
+                        </div>
+                    ) : (
+                        <div className="space-y-4">
+                            {orders.map((order) => {
+                                const config = statusConfig[order.status] || statusConfig.pending;
+                                const Icon = config.icon;
+                                const date = new Date(order.created_at).toLocaleDateString('en-IN', {
+                                    day: 'numeric',
+                                    month: 'long',
+                                    year: 'numeric',
+                                });
 
-                            {/* Orders List */}
-                            <div className="bg-white shadow-[0_2px_4px_0_rgba(0,0,0,0.08)] rounded overflow-hidden">
-                                {orders.length === 0 ? (
-                                    <div className="p-16 text-center">
-                                        <Package size={64} className="mx-auto text-gray-300 mb-6" />
-                                        <h4 className="text-xl font-semibold text-gray-900 mb-3">No orders found</h4>
-                                        <p className="text-gray-500 text-base mb-8">You haven't placed any orders yet.</p>
-                                        <Link to="/" className="inline-block bg-[#2874f0] text-white px-10 py-4 rounded text-base font-semibold uppercase shadow-md hover:shadow-lg transition-shadow">
-                                            Start Shopping
-                                        </Link>
-                                    </div>
-                                ) : (
-                                    <div className="divide-y divide-gray-100">
-                                        {orders.map((order) => (
-                                            <div key={order.id} className="p-6 hover:bg-gray-50 transition-colors">
-                                                <div className="flex flex-col md:flex-row justify-between gap-6">
-                                                    <div className="flex items-start gap-5">
-                                                        <div className="h-16 w-16 bg-blue-50 rounded flex items-center justify-center text-[#2874f0]">
-                                                            <ShoppingBag size={28} />
-                                                        </div>
-                                                        <div>
-                                                            <div className="flex items-center gap-4 mb-2">
-                                                                <p className="font-semibold text-[#2874f0] text-base">#{order.id.slice(0, 8)}</p>
-                                                                <span className={`px-4 py-1.5 rounded text-xs font-semibold uppercase ${getStatusStyle(order.status)}`}>
-                                                                    {order.status}
-                                                                </span>
-                                                            </div>
-                                                            <p className="text-sm text-gray-500">
-                                                                Placed on {new Date(order.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} • {order.order_items?.length || 0} Items
-                                                            </p>
-                                                        </div>
+                                return (
+                                    <Link
+                                        to={`/account/orders/${order.id}/track`}
+                                        key={order.id}
+                                        className="block bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-all duration-200 group"
+                                    >
+                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                            <div className="flex items-start gap-4">
+                                                <div className={`p-3 rounded-xl ${config.bg} ${config.color} border ${config.border}`}>
+                                                    <Icon className="w-6 h-6" />
+                                                </div>
+                                                <div>
+                                                    <div className="flex items-center gap-3 mb-1">
+                                                        <span className="font-bold text-gray-900">Order #{order.id.slice(0, 8).toUpperCase()}</span>
+                                                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${config.bg} ${config.color} border ${config.border}`}>
+                                                            {config.label}
+                                                        </span>
                                                     </div>
-
-                                                    <div className="flex items-center justify-between md:justify-end gap-8 border-t md:border-t-0 border-gray-100 pt-4 md:pt-0">
-                                                        <div className="text-right">
-                                                            <p className="text-sm text-gray-500 mb-1">Total Amount</p>
-                                                            <p className="text-xl font-bold text-gray-900">₹{(order.total_amount || order.total || 0).toLocaleString()}</p>
-                                                        </div>
-                                                        <div className="flex gap-3">
-                                                            <button className="p-3 rounded border-2 border-gray-200 text-gray-500 hover:bg-gray-50 transition-colors" title="Download Invoice">
-                                                                <Download size={18} />
-                                                            </button>
-                                                            <Link
-                                                                to={`/orders/${order.id}`}
-                                                                className="px-6 py-3 rounded bg-[#2874f0] text-white font-semibold text-sm uppercase hover:shadow-lg transition-shadow"
-                                                            >
-                                                                View Details
-                                                            </Link>
-                                                        </div>
+                                                    <div className="text-sm text-gray-500">
+                                                        Ordered on {date} • {order.items?.length || 0} items
                                                     </div>
                                                 </div>
                                             </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
+
+                                            <div className="flex flex-col sm:flex-row items-center justify-between sm:justify-end gap-6 pl-14 sm:pl-0 w-full sm:w-auto">
+                                                <div className="text-right">
+                                                    <p className="text-sm text-gray-500 mb-0.5">Total Amount</p>
+                                                    <p className="font-bold text-gray-900 text-lg">
+                                                        ₹{order.total_amount.toLocaleString('en-IN')}
+                                                    </p>
+                                                </div>
+
+                                                {order.status === 'pending' && (
+                                                    <button
+                                                        onClick={(e) => {
+                                                            e.preventDefault();
+                                                            cancelOrder(order.id);
+                                                        }}
+                                                        className="px-3 py-1.5 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors whitespace-nowrap"
+                                                    >
+                                                        Cancel Order
+                                                    </button>
+                                                )}
+
+                                                <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-primary-50 group-hover:text-primary-600 transition-colors">
+                                                    <ChevronRight className="w-5 h-5" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </Link>
+                                );
+                            })}
                         </div>
-                    </div>
+                    )}
                 </div>
             </main>
 
             <Footer />
-            <ToastContainer toasts={toasts} onRemove={removeToast} />
         </div>
     );
 }

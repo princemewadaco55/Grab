@@ -1,174 +1,222 @@
-import AdminLayout from '../components/AdminLayout';
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
+import { Package, Clock, CheckCircle, Truck, XCircle } from 'lucide-react';
 import { supabase } from '../supabase';
-import { Search, Eye } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { useToast } from '../hooks/useToast';
-import ToastContainer from '../components/Toast';
+import AdminLayout from '../components/AdminLayout';
 
-import type { Order } from '../types';
+interface Order {
+    id: string;
+    total_amount: number;
+    status: string;
+    created_at: string;
+    shipping_address: {
+        fullName?: string;
+        zipCode: string;
+        city?: string;
+        street?: string;
+        state?: string;
+    };
+    payment_method?: string;
+    delivery_partner_id?: string;
+}
+
+interface Profile {
+    id: string;
+    full_name: string;
+    email: string;
+    role: string;
+}
 
 export default function AdminOrdersPage() {
     const [orders, setOrders] = useState<Order[]>([]);
     const [loading, setLoading] = useState(true);
+    const [filter, setFilter] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
-    const [statusFilter, setStatusFilter] = useState('all');
-    const { toasts, addToast, removeToast } = useToast();
+    const [dateRange, setDateRange] = useState({ start: '', end: '' });
+    const [deliveryPartners, setDeliveryPartners] = useState<Profile[]>([]);
 
     useEffect(() => {
         loadOrders();
     }, []);
 
     const loadOrders = async () => {
-        setLoading(true);
-        const { data, error } = await supabase
-            .from('orders')
-            .select('*')
-            .order('created_at', { ascending: false });
+        const { data } = await supabase.from('orders').select('*').order('created_at', { ascending: false });
+        if (data) setOrders(data);
 
-        if (error) {
-            addToast('Error loading orders', 'error');
-            console.error(error);
-        } else {
-            setOrders(data || []);
-        }
+        // Fetch Delivery Partners
+        const { data: partners } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('role', 'delivery');
+        setDeliveryPartners(partners || []);
+
         setLoading(false);
     };
 
-    const handleUpdateStatus = async (id: string, newStatus: string) => {
-        const { error } = await supabase
-            .from('orders')
-            .update({ status: newStatus })
-            .eq('id', id);
-
-        if (error) {
-            addToast('Error updating order status', 'error');
-        } else {
-            addToast('Order status updated', 'success');
-            loadOrders();
-        }
+    const updateStatus = async (orderId: string, newStatus: string) => {
+        await supabase.from('orders').update({ status: newStatus }).eq('id', orderId);
+        setOrders(orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
     };
 
-    const getStatusColor = (status: string) => {
-        switch (status) {
-            case 'delivered':
-                return 'bg-green-100 text-green-700';
-            case 'shipped':
-                return 'bg-blue-100 text-blue-700';
-            case 'processing':
-                return 'bg-yellow-100 text-yellow-700';
-            case 'pending':
-                return 'bg-orange-100 text-orange-700';
-            case 'cancelled':
-                return 'bg-red-100 text-red-700';
-            default:
-                return 'bg-gray-100 text-gray-700';
-        }
+    const assignDriver = async (orderId: string, driverId: string) => {
+        await supabase.from('orders').update({ delivery_partner_id: driverId }).eq('id', orderId);
+        setOrders(orders.map(o => o.id === orderId ? { ...o, delivery_partner_id: driverId } : o));
     };
 
-    const filteredOrders = orders.filter(order => {
-        const matchesSearch = order.id.toLowerCase().includes(searchQuery.toLowerCase());
-        const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
-        return matchesSearch && matchesStatus;
+    const statusConfig: Record<string, { icon: any; color: string; bg: string }> = {
+        pending: { icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50' },
+        processing: { icon: Package, color: 'text-blue-600', bg: 'bg-blue-50' },
+        shipped: { icon: Truck, color: 'text-purple-600', bg: 'bg-purple-50' },
+        delivered: { icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-50' },
+        cancelled: { icon: XCircle, color: 'text-red-600', bg: 'bg-red-50' },
+    };
+
+    const filters = ['all', 'pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+    const filteredOrders = orders.filter(o => {
+        const matchesStatus = filter === 'all' || o.status === filter;
+        const matchesSearch = o.id.toLowerCase().includes(searchQuery.toLowerCase());
+
+        let matchesDate = true;
+        if (dateRange.start) {
+            matchesDate = matchesDate && new Date(o.created_at) >= new Date(dateRange.start);
+        }
+        if (dateRange.end) {
+            // Add one day to include the end date fully
+            const endDate = new Date(dateRange.end);
+            endDate.setDate(endDate.getDate() + 1);
+            matchesDate = matchesDate && new Date(o.created_at) < endDate;
+        }
+
+        return matchesStatus && matchesSearch && matchesDate;
     });
 
     return (
         <AdminLayout>
-            <div className="space-y-8 p-8">
+            <div className="space-y-6">
                 <div>
-                    <h1 className="text-2xl font-semibold text-gray-900 mb-2">Orders</h1>
-                    <p className="text-base text-gray-500">Manage customer orders and shipments</p>
+                    <h2 className="text-3xl font-bold text-slate-900 tracking-tight">Orders</h2>
+                    <p className="text-slate-500 text-lg mt-1">{orders.length} total orders</p>
                 </div>
 
                 {/* Filters */}
-                <div className="bg-white rounded shadow-[0_2px_4px_0_rgba(0,0,0,0.08)] p-6 border border-gray-100">
-                    <div className="flex flex-col md:flex-row gap-4">
-                        <div className="flex-1 relative">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                <div className="space-y-4">
+                    <div className="flex flex-col sm:flex-row gap-4">
+                        <div className="relative flex-1">
                             <input
                                 type="text"
-                                placeholder="Search by order ID..."
+                                placeholder="Search by Order ID..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full pl-12 pr-4 py-3 h-14 rounded border-2 border-gray-200 focus:border-[#2874f0] outline-none text-base"
+                                className="w-full px-4 py-2 rounded-xl border border-gray-200 outline-none focus:border-primary-500"
                             />
                         </div>
-                        <select
-                            value={statusFilter}
-                            onChange={(e) => setStatusFilter(e.target.value)}
-                            className="px-4 py-3 h-14 rounded border-2 border-gray-200 focus:border-[#2874f0] outline-none text-base min-w-[160px]"
-                        >
-                            <option value="all">All Status</option>
-                            <option value="pending">Pending</option>
-                            <option value="processing">Processing</option>
-                            <option value="shipped">Shipped</option>
-                            <option value="delivered">Delivered</option>
-                            <option value="cancelled">Cancelled</option>
-                        </select>
+                        <div className="flex gap-2">
+                            <input
+                                type="date"
+                                value={dateRange.start}
+                                onChange={(e) => setDateRange({ ...dateRange, start: e.target.value })}
+                                className="px-4 py-2 rounded-xl border border-gray-200 outline-none focus:border-primary-500"
+                            />
+                            <span className="self-center text-gray-500">to</span>
+                            <input
+                                type="date"
+                                value={dateRange.end}
+                                onChange={(e) => setDateRange({ ...dateRange, end: e.target.value })}
+                                className="px-4 py-2 rounded-xl border border-gray-200 outline-none focus:border-primary-500"
+                            />
+                        </div>
                     </div>
                 </div>
-
-                {/* Orders Table */}
-                <div className="bg-white rounded shadow-[0_2px_4px_0_rgba(0,0,0,0.08)] border border-gray-100 overflow-hidden">
-                    {loading ? (
-                        <div className="flex items-center justify-center h-64">
-                            <div className="animate-spin h-10 w-10 border-3 border-[#2874f0] rounded-full border-t-transparent" />
-                        </div>
-                    ) : filteredOrders.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center h-64 text-gray-500">
-                            <p className="text-lg font-semibold">No orders found</p>
-                        </div>
-                    ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full">
-                                <thead className="bg-gray-50">
-                                    <tr>
-                                        <th className="text-left py-4 px-6 text-sm font-semibold text-gray-600 uppercase">Order ID</th>
-                                        <th className="text-left py-4 px-6 text-sm font-semibold text-gray-600 uppercase">Date</th>
-                                        <th className="text-left py-4 px-6 text-sm font-semibold text-gray-600 uppercase">Total</th>
-                                        <th className="text-left py-4 px-6 text-sm font-semibold text-gray-600 uppercase">Status</th>
-                                        <th className="text-left py-4 px-6 text-sm font-semibold text-gray-600 uppercase">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {filteredOrders.map((order) => (
-                                        <tr key={order.id} className="border-t border-gray-100 hover:bg-gray-50">
-                                            <td className="py-4 px-6 font-mono text-base font-medium text-[#2874f0]">{order.id.slice(0, 8)}</td>
-                                            <td className="py-4 px-6 text-base text-gray-600">
-                                                {new Date(order.created_at || '').toLocaleDateString()}
-                                            </td>
-                                            <td className="py-4 px-6 text-base font-semibold text-gray-900">₹{order.total_amount.toLocaleString()}</td>
-                                            <td className="py-4 px-6">
-                                                <select
-                                                    value={order.status}
-                                                    onChange={(e) => handleUpdateStatus(order.id, e.target.value)}
-                                                    className={`px-4 py-2 rounded text-sm font-semibold border-0 outline-none cursor-pointer ${getStatusColor(order.status)}`}
-                                                >
-                                                    <option value="pending">Pending</option>
-                                                    <option value="processing">Processing</option>
-                                                    <option value="shipped">Shipped</option>
-                                                    <option value="delivered">Delivered</option>
-                                                    <option value="cancelled">Cancelled</option>
-                                                </select>
-                                            </td>
-                                            <td className="py-4 px-6">
-                                                <Link
-                                                    to={`/admin/orders/${order.id}`}
-                                                    className="inline-flex items-center gap-2 px-4 py-2 rounded bg-blue-50 text-[#2874f0] font-semibold text-base hover:bg-blue-100 transition-colors"
-                                                >
-                                                    <Eye size={18} />
-                                                    View
-                                                </Link>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
+                <div className="flex gap-2 overflow-x-auto pb-2">
+                    {filters.map((status) => (
+                        <button
+                            key={status}
+                            onClick={() => setFilter(status)}
+                            className={`px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${filter === status
+                                ? 'bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-teal'
+                                : 'bg-white shadow-soft text-slate-600 hover:bg-slate-50'
+                                }`}
+                        >
+                            {status.charAt(0).toUpperCase() + status.slice(1)}
+                        </button>
+                    ))}
                 </div>
+
+                {/* Orders */}
+                {loading ? (
+                    <div className="flex justify-center py-12">
+                        <div className="spinner" />
+                    </div>
+                ) : filteredOrders.length === 0 ? (
+                    <div className="bg-white rounded-2xl shadow-soft p-12 text-center">
+                        <Package className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                        <p className="text-slate-500">No orders found</p>
+                    </div>
+                ) : (
+                    <div className="space-y-4">
+                        {filteredOrders.map((order) => {
+                            const config = statusConfig[order.status] || statusConfig.pending;
+                            const Icon = config.icon;
+                            const date = new Date(order.created_at).toLocaleDateString('en-IN', {
+                                day: 'numeric', month: 'short', year: 'numeric'
+                            });
+
+                            return (
+                                <div key={order.id} className="bg-white rounded-3xl shadow-soft p-6 sm:p-8 border border-slate-100/50">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                        <div>
+                                            <div className="flex items-center gap-3 mb-2">
+                                                <p className="text-sm font-medium text-slate-500">#{order.id.slice(0, 8).toUpperCase()}</p>
+                                                <span className="text-xs text-slate-400">{date}</span>
+                                            </div>
+                                            <p className="text-xl font-bold text-slate-900">₹{order.total_amount.toLocaleString('en-IN')}</p>
+                                            <p className="text-sm text-slate-500 mt-1">
+                                                {order.shipping_address?.fullName} • {order.shipping_address?.city}
+                                            </p>
+                                            <div className="mt-2 text-xs font-semibold text-slate-500 bg-slate-500/10 px-2 py-1 rounded w-fit capitalize">
+                                                Paid via {order.payment_method || 'Online'}
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <div className={`flex items-center gap-2 px-3 py-1.5 ${config.bg} ${config.color} rounded-lg`}>
+                                                <Icon className="w-4 h-4" />
+                                                <span className="text-sm font-semibold capitalize">{order.status}</span>
+                                            </div>
+                                            <select
+                                                value={order.status}
+                                                onChange={(e) => updateStatus(order.id, e.target.value)}
+                                                className="px-3 py-2 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-primary-400"
+                                            >
+                                                <option value="pending">Pending</option>
+                                                <option value="processing">Processing</option>
+                                                <option value="shipped">Shipped</option>
+                                                <option value="delivered">Delivered</option>
+                                                <option value="cancelled">Cancelled</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    {/* Driver Assignment UI */}
+                                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 border-t border-slate-100 pt-3 mt-3 w-full">
+                                        <div className="flex-1 w-full">
+                                            <p className="text-xs font-semibold text-slate-500 mb-1">Assign Driver</p>
+                                            <select
+                                                value={order.delivery_partner_id || ''}
+                                                onChange={(e) => assignDriver(order.id, e.target.value)}
+                                                className="w-full sm:w-auto px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary-400"
+                                            >
+                                                <option value="">Unassigned</option>
+                                                {deliveryPartners.map(p => (
+                                                    <option key={p.id} value={p.id}>{p.full_name || p.email}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
             </div>
-            <ToastContainer toasts={toasts} onRemove={removeToast} />
         </AdminLayout>
     );
 }

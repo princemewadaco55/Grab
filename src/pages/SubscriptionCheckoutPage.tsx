@@ -93,10 +93,19 @@ export default function SubscriptionCheckoutPage() {
 
         if (error) {
             console.error('Subscription error:', error);
-            addToast('Payment failed. Please try again.', 'error');
+            addToast('Subscription update failed. Please try again.', 'error');
             setLoading(false);
             return;
         }
+
+        // Add Notification
+        await supabase.from('notifications').insert({
+            user_id: user.id,
+            title: `[Grab] Welcome to ${plan.name}`,
+            message: `Your ${plan.name} subscription is now active until ${validUntil.toLocaleDateString()}!`,
+            type: 'order',
+            is_read: false
+        });
 
         // Success!
         addToast(`Welcome to ${plan.name}! Your subscription is now active.`, 'success');

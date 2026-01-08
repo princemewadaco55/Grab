@@ -4,16 +4,7 @@ import { supabase } from '../supabase';
 import { Ticket, Plus, Trash2 } from 'lucide-react';
 import { useToast } from '../hooks/useToast';
 import ToastContainer from '../components/Toast';
-
-interface Coupon {
-    id: string;
-    code: string;
-    description: string;
-    discount_amount: number;
-    min_order_value: number;
-    valid_until: string;
-    is_active: boolean;
-}
+import type { Coupon } from '../types';
 
 export default function AdminCouponsPage() {
     const [coupons, setCoupons] = useState<Coupon[]>([]);

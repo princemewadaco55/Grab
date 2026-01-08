@@ -1,187 +1,110 @@
-import DeliveryLayout from '../components/DeliveryLayout';
 import { useEffect, useState } from 'react';
-import { supabase } from '../supabase';
-import { Package, CheckCircle, Clock, DollarSign, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Package, Clock, CheckCircle, ArrowRight } from 'lucide-react';
+import { supabase } from '../supabase';
+import DeliveryLayout from '../components/DeliveryLayout';
 
-interface Order {
-    id: string;
-    created_at: string;
-    total: number;
-    status: string;
-    shipping_address: any;
+interface Stats {
+    pending: number;
+    inProgress: number;
+    completed: number;
 }
 
 export default function DeliveryDashboard() {
-    const [stats, setStats] = useState({
-        active: 0,
-        completed: 0,
-        pending: 0,
-        earnings: 0,
-    });
-    const [activeOrders, setActiveOrders] = useState<Order[]>([]);
+    const [stats, setStats] = useState<Stats>({ pending: 0, inProgress: 0, completed: 0 });
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        loadDashboardData();
+        loadStats();
     }, []);
 
-    const loadDashboardData = async () => {
-        try {
-            const { data: orders, error } = await supabase
-                .from('orders')
-                .select('*')
-                .in('status', ['shipped', 'processing'])
-                .order('created_at', { ascending: false });
-
-            if (error) throw error;
-
-            const activeCount = orders?.filter(o => o.status === 'shipped').length || 0;
-            const pendingCount = orders?.filter(o => o.status === 'processing').length || 0;
-
-            const { data: completedOrders } = await supabase
-                .from('orders')
-                .select('*')
-                .eq('status', 'delivered');
-
-            const completedCount = completedOrders?.length || 0;
-            const totalEarnings = completedOrders?.reduce((sum, order) => sum + (order.total * 0.1), 0) || 0;
-
-            setStats({
-                active: activeCount,
-                completed: completedCount,
-                pending: pendingCount,
-                earnings: totalEarnings,
-            });
-
-            setActiveOrders(orders?.filter(o => o.status === 'shipped').slice(0, 5) || []);
-        } catch (error) {
-            console.error('Error loading dashboard:', error);
-        } finally {
+    const loadStats = async () => {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
             setLoading(false);
+            return;
         }
+
+        const { data } = await supabase
+            .from('orders')
+            .select('status')
+            .eq('delivery_partner_id', user.id);
+
+        if (data) {
+            setStats({
+                pending: data.filter(o => o.status === 'processing').length, // 'processing' means ready for pickup
+                inProgress: data.filter(o => o.status === 'shipped').length,
+                completed: data.filter(o => o.status === 'delivered').length,
+            });
+        }
+        setLoading(false);
     };
 
     const statCards = [
-        {
-            title: 'Active Deliveries',
-            value: stats.active,
-            icon: Package,
-            theme: 'bg-blue-50 text-blue-600',
-            iconBg: 'bg-blue-100',
-        },
-        {
-            title: 'Pending Pickup',
-            value: stats.pending,
-            icon: Clock,
-            theme: 'bg-orange-50 text-orange-600',
-            iconBg: 'bg-orange-100',
-        },
-        {
-            title: 'Completed Today',
-            value: stats.completed,
-            icon: CheckCircle,
-            theme: 'bg-green-50 text-green-600',
-            iconBg: 'bg-green-100',
-        },
-        {
-            title: 'Total Earnings',
-            value: `₹${stats.earnings.toFixed(0)}`,
-            icon: DollarSign,
-            theme: 'bg-purple-50 text-purple-600',
-            iconBg: 'bg-purple-100',
-        },
+        { title: 'Pending', value: stats.pending, icon: Clock, color: 'from-amber-500 to-orange-500' },
+        { title: 'In Progress', value: stats.inProgress, icon: Package, color: 'from-blue-500 to-blue-600' },
+        { title: 'Completed', value: stats.completed, icon: CheckCircle, color: 'from-green-500 to-emerald-600' },
     ];
-
-    if (loading) {
-        return (
-            <DeliveryLayout>
-                <div className="flex items-center justify-center h-64">
-                    <div className="animate-spin h-10 w-10 border-3 border-[#fb641b] rounded-full border-t-transparent" />
-                </div>
-            </DeliveryLayout>
-        );
-    }
 
     return (
         <DeliveryLayout>
-            <div className="space-y-8 p-8">
+            <div className="space-y-8">
                 <div>
-                    <h1 className="text-2xl font-semibold text-gray-900 mb-2">Delivery Hub Overview</h1>
-                    <p className="text-base text-gray-500">Manage your routes and check your performance.</p>
+                    <h2 className="text-3xl font-bold text-slate-900 tracking-tight">Dashboard</h2>
+                    <p className="text-slate-500 mt-2 text-lg">Your delivery performance overview</p>
                 </div>
 
-                {/* Stats Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {statCards.map((card) => (
-                        <div key={card.title} className="bg-white rounded shadow-[0_2px_4px_0_rgba(0,0,0,0.08)] p-6 border border-gray-100">
-                            <div className="flex items-center justify-between mb-4">
-                                <div className={`w-12 h-12 rounded-full flex items-center justify-center ${card.iconBg}`}>
-                                    <card.icon size={24} className={card.theme.split(' ')[1]} />
-                                </div>
+                <div className="grid sm:grid-cols-3 gap-8">
+                    {statCards.map((stat) => (
+                        <div key={stat.title} className="bg-white rounded-3xl shadow-soft p-8 border border-slate-100/50">
+                            <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${stat.color} flex items-center justify-center shadow-lg mb-4`}>
+                                <stat.icon className="w-8 h-8 text-white" />
                             </div>
-                            <p className="text-sm text-gray-500 font-medium uppercase tracking-wide mb-2">{card.title}</p>
-                            <h3 className="text-3xl font-bold text-gray-900">{card.value}</h3>
+                            <p className="text-3xl font-bold text-slate-900 tracking-tight">{loading ? '...' : stat.value}</p>
+                            <p className="text-base text-slate-500 font-medium">{stat.title}</p>
                         </div>
                     ))}
                 </div>
 
-                {/* Active Orders */}
-                <div>
-                    <div className="flex items-center justify-between mb-6">
-                        <h2 className="text-xl font-semibold text-gray-900">Active Deliveries</h2>
-                        <Link to="/delivery/orders" className="text-[#fb641b] text-base font-semibold hover:underline">
-                            View All →
-                        </Link>
-                    </div>
-
-                    {activeOrders.length === 0 ? (
-                        <div className="bg-white rounded shadow-[0_2px_4px_0_rgba(0,0,0,0.08)] border border-gray-100 p-16 flex flex-col items-center justify-center text-center">
-                            <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-6">
-                                <Package size={32} className="text-gray-300" />
+                <div className="grid sm:grid-cols-2 gap-8">
+                    <Link to="/delivery/orders" className="bg-white rounded-3xl shadow-soft p-8 card-hover group border border-slate-100/50">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <div className="w-14 h-14 bg-green-50 rounded-2xl flex items-center justify-center mb-4 group-hover:bg-green-100 transition-colors">
+                                    <Package className="w-7 h-7 text-green-600" />
+                                </div>
+                                <h3 className="text-xl font-bold text-slate-900">Active Orders</h3>
+                                <p className="text-slate-500 mt-1">View and manage current deliveries</p>
                             </div>
-                            <p className="text-lg font-semibold text-gray-900">No active deliveries</p>
-                            <p className="text-base text-gray-500 mt-2">New assignments will appear here</p>
+                            <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-green-500 transition-all">
+                                <ArrowRight className="w-6 h-6 text-slate-400 group-hover:text-white transition-colors" />
+                            </div>
                         </div>
-                    ) : (
-                        <div className="space-y-5">
-                            {activeOrders.map((order) => (
-                                <Link
-                                    key={order.id}
-                                    to={`/delivery/orders/${order.id}`}
-                                    className="block bg-white rounded shadow-[0_2px_4px_0_rgba(0,0,0,0.08)] border border-gray-100 p-6 hover:shadow-md transition-shadow group"
-                                >
-                                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-                                        <div className="flex items-start gap-5">
-                                            <div className="h-14 w-14 bg-orange-50 rounded flex items-center justify-center shrink-0">
-                                                <Package className="text-[#fb641b]" size={28} />
-                                            </div>
-                                            <div>
-                                                <div className="flex items-center gap-3 mb-2">
-                                                    <span className="text-base font-semibold text-[#fb641b]">#{order.id.slice(0, 8)}</span>
-                                                    <span className="px-3 py-1 bg-blue-100 text-blue-700 text-xs uppercase font-bold rounded">In Transit</span>
-                                                </div>
-                                                <div className="flex items-start gap-2 text-base text-gray-900 font-medium">
-                                                    <MapPin size={18} className="text-gray-400 mt-0.5 shrink-0" />
-                                                    {order.shipping_address?.address || 'No address'}, {order.shipping_address?.city}
-                                                </div>
-                                            </div>
-                                        </div>
+                    </Link>
+                    <Link to="/delivery/history" className="bg-white rounded-3xl shadow-soft p-8 card-hover group border border-slate-100/50">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center mb-4 group-hover:bg-primary-100 transition-colors">
+                                    <Clock className="w-7 h-7 text-primary-600" />
+                                </div>
+                                <h3 className="text-xl font-bold text-slate-900">History</h3>
+                                <p className="text-slate-500 mt-1">View past completed deliveries</p>
+                            </div>
+                            <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-primary-500 transition-all">
+                                <ArrowRight className="w-6 h-6 text-slate-400 group-hover:text-white transition-colors" />
+                            </div>
+                        </div>
+                    </Link>
+                </div>
 
-                                        <div className="flex items-center justify-between md:justify-end gap-8 md:w-auto w-full border-t md:border-t-0 border-gray-100 pt-4 md:pt-0">
-                                            <div className="text-right">
-                                                <div className="text-sm text-gray-500 uppercase font-medium mb-1">Order Value</div>
-                                                <div className="text-xl font-bold text-gray-900">₹{order.total}</div>
-                                            </div>
-                                            <button className="bg-[#fb641b] text-white px-6 py-3 text-base font-semibold uppercase rounded shadow-md hover:shadow-lg transition-shadow">
-                                                Complete
-                                            </button>
-                                        </div>
-                                    </div>
-                                </Link>
-                            ))}
+                <div className="bg-white rounded-3xl shadow-soft p-6 border border-slate-100/50">
+                    <div className="flex items-center gap-4">
+                        <div className="relative">
+                            <div className="w-4 h-4 bg-green-500 rounded-full" />
+                            <div className="absolute inset-0 bg-green-500 rounded-full animate-ping opacity-75" />
                         </div>
-                    )}
+                        <span className="text-base font-semibold text-slate-700">You're online and ready to accept orders</span>
+                    </div>
                 </div>
             </div>
         </DeliveryLayout>

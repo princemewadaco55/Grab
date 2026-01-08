@@ -1,112 +1,111 @@
-import { Heart, Star } from "lucide-react";
-import { Link } from "react-router-dom";
-import type { Product } from "../types";
+import { Link } from 'react-router-dom';
+import { Heart, ShoppingCart, Star } from 'lucide-react';
+import type { Product } from '../types';
 
 interface ProductCardProps {
     product: Product;
     isWishlisted?: boolean;
-    onToggleWishlist?: (productId: string) => void;
+    onWishlistToggle?: (productId: string) => void;
     onAddToCart?: (product: Product) => void;
-    onQuickView?: (product: Product) => void;
 }
 
 export default function ProductCard({
     product,
     isWishlisted = false,
-    onToggleWishlist,
-    onAddToCart: _onAddToCart,
-    onQuickView: _onQuickView,
+    onWishlistToggle,
+    onAddToCart,
 }: ProductCardProps) {
     const discountedPrice = product.discount
         ? product.price * (1 - product.discount / 100)
         : product.price;
 
+    const savings = product.price - discountedPrice;
+
     return (
-        <article className="group relative bg-white rounded-sm border border-gray-200 transition-all hover:shadow-lg flex flex-col h-full overflow-hidden">
-            {/* Wishlist Button (Top Right, Subtle) */}
-            <button
-                aria-label="Toggle wishlist"
-                onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    onToggleWishlist?.(product.id);
-                }}
-                className="absolute top-2 right-2 z-10 p-1.5 text-gray-300 hover:text-gray-400"
-            >
-                <Heart
-                    size={16}
-                    className={isWishlisted ? "fill-red-500 text-red-500" : "fill-gray-200"}
-                />
-            </button>
+        <div className="bg-white rounded-2xl overflow-hidden group border border-gray-100 transition-all duration-200 hover:shadow-xl hover:border-primary-200 hover:-translate-y-1">
+            {/* Image */}
+            <div className="relative aspect-square bg-gray-50 overflow-hidden">
+                <Link to={`/product/${product.id}`}>
+                    <img
+                        src={product.image || 'https://via.placeholder.com/300'}
+                        alt={product.name}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                </Link>
 
-            {/* Image Section (No padding, centralized) */}
-            <Link to={`/product/${product.id}`} className="relative block p-4 h-[200px] flex items-center justify-center">
-                <img
-                    src={product.image || "https://imgs.search.brave.com/placeholder"}
-                    alt={product.name}
-                    loading="lazy"
-                    className="max-h-full max-w-full object-contain hover:scale-105 transition-transform duration-300"
-                />
-
-                {/* Out of Stock Overlay */}
-                {!product.inStock && (
-                    <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
-                        <span className="text-gray-500 font-bold text-sm border border-gray-300 px-2 py-1">SOLD OUT</span>
+                {/* Discount Badge - Rounded to match design */}
+                {product.discount && product.discount > 0 && (
+                    <div className="absolute top-3 left-3 px-2.5 py-1 bg-red-500 text-white text-xs font-bold rounded-lg shadow-md">
+                        {product.discount}% OFF
                     </div>
                 )}
-            </Link>
 
-            {/* Meta Section (Dense) */}
-            <div className="p-3 flex flex-col flex-1 gap-1">
-                {/* Brand / Category */}
-                <p className="text-[10px] bg-gray-100 text-gray-500 font-bold px-1.5 w-fit rounded-[2px] mb-0.5">
-                    {product.category || "General"}
+                {/* Wishlist Button */}
+                <button
+                    onClick={() => onWishlistToggle?.(product.id)}
+                    className={`absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center transition-all shadow-lg ${isWishlisted
+                            ? 'bg-red-500 text-white scale-110'
+                            : 'bg-white text-gray-400 hover:text-red-500 hover:scale-110'
+                        }`}
+                    title={isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
+                >
+                    <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
+                </button>
+            </div>
+
+            {/* Content - More padding */}
+            <div className="p-4 sm:p-5">
+                {/* Category */}
+                <p className="text-xs font-semibold text-primary-600 uppercase tracking-wider mb-2">
+                    {product.category}
                 </p>
 
-                {/* Title */}
-                <Link to={`/product/${product.id}`} className="block group-hover:text-primary-600 transition-colors">
-                    <h3 className="text-sm font-medium text-gray-900 leading-tight line-clamp-2" title={product.name}>
+                {/* Name */}
+                <Link to={`/product/${product.id}`}>
+                    <h3 className="font-semibold text-gray-900 text-sm sm:text-base leading-snug line-clamp-2 hover:text-primary-600 transition-colors min-h-[2.75rem] sm:min-h-[3rem] mb-3">
                         {product.name}
                     </h3>
                 </Link>
 
                 {/* Rating */}
-                <div className="flex items-center gap-2 mt-1">
-                    <div className="flex items-center gap-1 bg-green-600 text-white px-1.5 py-[1px] rounded-[2px] text-[10px] font-bold">
-                        <span>{product.rating?.toFixed(1) || "4.2"}</span>
-                        <Star size={8} className="fill-white" />
+                {product.rating && (
+                    <div className="flex items-center gap-2 mb-3">
+                        <div className="flex items-center gap-1 px-2 py-1 bg-green-50 border border-green-200 rounded-lg">
+                            <Star className="w-3.5 h-3.5 fill-green-600 text-green-600" />
+                            <span className="text-xs font-bold text-green-700">{product.rating.toFixed(1)}</span>
+                        </div>
+                        <span className="text-xs text-gray-400">({Math.floor(Math.random() * 500) + 50} reviews)</span>
                     </div>
-                    <span className="text-xs text-gray-400 font-medium">({product.reviews?.toLocaleString()})</span>
-                    {/* Assured Badge Simulator */}
-                    <img
-                        src="https://static-assets-web.flixcart.com/fk-p-linchpin-web/fk-cp-zion/img/fa_62673a.png"
-                        alt="Assured"
-                        className="h-4 ml-auto opacity-80 grayscale group-hover:grayscale-0 transition-all"
-                    />
-                </div>
+                )}
 
                 {/* Price */}
-                <div className="mt-2 flex items-center flex-wrap gap-2">
-                    <span className="text-lg font-medium text-gray-900">
-                        ₹{discountedPrice.toLocaleString()}
-                    </span>
-                    {product.discount ? (
-                        <>
-                            <span className="text-xs text-gray-500 line-through">
-                                ₹{product.price.toLocaleString()}
+                <div className="mb-4">
+                    <div className="flex items-baseline gap-2 flex-wrap">
+                        <span className="text-lg sm:text-xl font-bold text-gray-900">
+                            ₹{discountedPrice.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                        </span>
+                        {product.discount && product.discount > 0 && (
+                            <span className="text-sm text-gray-400 line-through">
+                                ₹{product.price.toLocaleString('en-IN')}
                             </span>
-                            <span className="text-xs text-green-600 font-bold">
-                                {product.discount}% off
-                            </span>
-                        </>
-                    ) : null}
+                        )}
+                    </div>
+                    {savings > 0 && (
+                        <p className="text-xs font-semibold text-green-600 mt-1">
+                            You save ₹{savings.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                        </p>
+                    )}
                 </div>
 
-                {/* Size/Free Delivery Nudge */}
-                <div className="mt-1 text-[10px] text-gray-500 font-medium">
-                    Free delivery
-                </div>
+                {/* Add to Cart Button */}
+                <button
+                    onClick={() => onAddToCart?.(product)}
+                    className="w-full py-3 bg-gradient-to-r from-accent-500 to-accent-600 text-white text-sm font-bold rounded-xl hover:from-accent-600 hover:to-accent-700 transition-all flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
+                >
+                    <ShoppingCart className="w-4 h-4" />
+                    Add to Cart
+                </button>
             </div>
-        </article>
+        </div>
     );
 }

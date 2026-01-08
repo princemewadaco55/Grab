@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { useToast } from '../hooks/useToast';
 import ToastContainer from '../components/Toast';
+import { ArrowLeft, Mail, Lock, ArrowRight } from 'lucide-react';
 
 export default function CustomerAuthPage() {
     const [isLogin, setIsLogin] = useState(true);
@@ -31,26 +32,40 @@ export default function CustomerAuthPage() {
 
         try {
             if (isLogin) {
-                const { error } = await supabase.auth.signInWithPassword({ email, password });
+                const { data, error } = await supabase.auth.signInWithPassword({ email, password });
                 if (error) {
                     addToast(error.message.includes("Invalid login credentials")
                         ? "Incorrect email or password."
-                        : error.message, 'error');
+                        : error.message === "Email not confirmed"
+                            ? "Please verify your email before logging in."
+                            : error.message, 'error');
                 } else {
+                    // Check if email is verified
+                    if (data.user && !data.user.email_confirmed_at) {
+                        addToast('Please verify your email to continue.', 'warning');
+                        navigate('/resend-verification');
+                        return;
+                    }
                     addToast('Welcome back!', 'success');
                     navigate('/');
                 }
             } else {
-                const { error } = await supabase.auth.signUp({
+                const { data, error } = await supabase.auth.signUp({
                     email,
                     password,
-                    options: { data: { role: 'customer' } }
+                    options: {
+                        data: { role: 'customer' },
+                        emailRedirectTo: `${window.location.origin}/verify-email`
+                    }
                 });
                 if (error) {
                     addToast(error.message, 'error');
                 } else {
-                    addToast('Account created! You can now log in.', 'success');
-                    setIsLogin(true);
+                    if (data.user) {
+                        addToast('Account created! Please check your email to verify your account.', 'success');
+                        // Show verification message
+                        navigate('/resend-verification');
+                    }
                 }
             }
         } catch (error: any) {
@@ -61,117 +76,98 @@ export default function CustomerAuthPage() {
     };
 
     return (
-        <div className="min-h-screen bg-[#f1f3f6] flex items-center justify-center p-8">
-            {/* Login Container */}
-            <div className="w-full max-w-[800px] bg-white shadow-[0_2px_4px_0_rgba(0,0,0,0.08)] flex min-h-[550px]">
+        <div className="min-h-screen bg-[#f8faff] flex items-center justify-center p-6 relative overflow-hidden">
+            {/* Background Decorations */}
+            <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-100/50 rounded-full blur-3xl" />
+                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-100/50 rounded-full blur-3xl" />
+            </div>
 
-                {/* Left Panel - Blue Branding */}
-                <div
-                    className="hidden md:flex w-[45%] p-12 flex-col"
-                    style={{ backgroundColor: '#2874f0' }}
-                >
-                    <div className="mb-auto">
-                        <h2 className="text-white text-4xl font-medium mb-6 leading-snug">
-                            {isLogin ? 'Login' : 'Looks like you\'re new here!'}
-                        </h2>
-                        <p className="text-white/80 text-xl leading-relaxed">
-                            {isLogin
-                                ? 'Get access to your Orders, Wishlist and Recommendations'
-                                : 'Sign up with your email to get started'
-                            }
-                        </p>
-                    </div>
-                    <img
-                        src="https://static-assets-web.flixcart.com/fk-p-linchpin-web/fk-cp-zion/img/login_img_c4a81e.png"
-                        alt="Login"
-                        className="w-52 mx-auto mt-auto"
-                    />
+            <div className="w-full max-w-md bg-white/80 backdrop-blur-xl shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] rounded-3xl p-8 sm:p-10 border border-white/50 relative z-10 transition-all duration-500">
+                {/* Header */}
+                <div className="mb-10 text-center">
+                    <Link to="/login" className="inline-flex items-center gap-2 text-slate-400 hover:text-slate-600 mb-8 transition-colors text-sm font-medium">
+                        <ArrowLeft size={16} /> Back to Portal
+                    </Link>
+
+                    <h1 className="text-3xl font-bold text-slate-900 mb-3 tracking-tight">
+                        {isLogin ? 'Welcome Back!' : 'Create Account'}
+                    </h1>
+                    <p className="text-slate-500 text-base">
+                        {isLogin
+                            ? 'Enter your credentials to access your account'
+                            : 'Join us today and start your journey'}
+                    </p>
                 </div>
 
-                {/* Right Panel - Form */}
-                <div className="flex-1 p-12 flex flex-col justify-center">
-
-                    {/* Mobile Header */}
-                    <div className="md:hidden text-center mb-12">
-                        <h1 className="text-3xl font-medium text-[#2874f0] mb-3">Grab</h1>
-                        <p className="text-gray-500 text-base">
-                            {isLogin ? 'Login to continue' : 'Create your account'}
-                        </p>
-                    </div>
-
-                    <form onSubmit={handleAuth}>
-
-                        {/* Email Field */}
-                        <div className="mb-12">
-                            <label className="block text-sm text-gray-600 mb-3 font-medium tracking-wide">
-                                Enter Email
-                            </label>
+                <form onSubmit={handleAuth} className="space-y-5">
+                    <div className="space-y-1.5">
+                        <label className="text-sm font-semibold text-slate-700 ml-1">Email</label>
+                        <div className="relative group">
+                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#2874f0] transition-colors">
+                                <Mail size={20} />
+                            </div>
                             <input
                                 type="email"
                                 required
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className="w-full border-b-2 border-gray-300 focus:border-[#2874f0] py-3 text-lg outline-none transition-colors"
-                                placeholder="your@email.com"
+                                className="w-full pl-12 pr-4 h-12 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#2874f0] focus:ring-4 focus:ring-blue-500/10 outline-none transition-all font-medium text-slate-900 placeholder:text-slate-400"
+                                placeholder="name@example.com"
                             />
                         </div>
+                    </div>
 
-                        {/* Password Field */}
-                        <div className="mb-10">
-                            <label className="block text-sm text-gray-600 mb-3 font-medium tracking-wide">
-                                Enter Password
-                            </label>
+                    <div className="space-y-1.5">
+                        <label className="text-sm font-semibold text-slate-700 ml-1">Password</label>
+                        <div className="relative group">
+                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#2874f0] transition-colors">
+                                <Lock size={20} />
+                            </div>
                             <input
                                 type="password"
                                 required
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className="w-full border-b-2 border-gray-300 focus:border-[#2874f0] py-3 text-lg outline-none transition-colors"
+                                className="w-full pl-12 pr-4 h-12 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#2874f0] focus:ring-4 focus:ring-blue-500/10 outline-none transition-all font-medium text-slate-900 placeholder:text-slate-400"
                                 placeholder="••••••••"
                                 minLength={6}
                             />
                         </div>
-
-                        {/* Terms Text */}
-                        <p className="text-sm text-gray-500 leading-7 mb-8">
-                            By continuing, you agree to Grab's{' '}
-                            <span className="text-[#2874f0] cursor-pointer hover:underline">Terms of Use</span> and{' '}
-                            <span className="text-[#2874f0] cursor-pointer hover:underline">Privacy Policy</span>.
-                        </p>
-
-                        {/* Login Button */}
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="w-full h-14 bg-[#fb641b] text-white text-base font-semibold rounded shadow-md hover:shadow-lg transition-shadow disabled:opacity-70 uppercase tracking-wider"
-                        >
-                            {loading ? 'Please wait...' : (isLogin ? 'Login' : 'Continue')}
-                        </button>
-
-                        {/* OR Divider */}
-                        <div className="text-center text-gray-400 text-base font-medium my-8">
-                            OR
-                        </div>
-
-                        {/* OTP Button */}
-                        <button
-                            type="button"
-                            className="w-full h-14 text-[#2874f0] text-base font-semibold bg-white border border-gray-300 rounded hover:border-[#2874f0] transition-colors shadow-sm"
-                        >
-                            Request OTP
-                        </button>
-                    </form>
-
-                    {/* Toggle Mode - Separated from form */}
-                    <div className="mt-12 pt-8 border-t border-gray-200">
-                        <button
-                            type="button"
-                            onClick={() => setIsLogin(!isLogin)}
-                            className="w-full text-[#2874f0] text-base font-semibold py-4 bg-gray-50 hover:bg-gray-100 transition-colors rounded"
-                        >
-                            {isLogin ? 'New to Grab? Create an account' : 'Existing User? Log in'}
-                        </button>
                     </div>
+
+                    {isLogin && (
+                        <div className="flex justify-end">
+                            <Link to="/forgot-password" className="text-sm font-semibold text-[#2874f0] hover:text-blue-700 transition-colors">
+                                Forgot Password?
+                            </Link>
+                        </div>
+                    )}
+
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full h-12 bg-[#2874f0] hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-500/30 hover:shadow-blue-500/40 hover:-translate-y-0.5 transition-all active:translate-y-0 disabled:opacity-70 flex items-center justify-center gap-2 group"
+                    >
+                        {loading ? 'Please wait...' : (
+                            <>
+                                {isLogin ? 'Sign In' : 'Create Account'}
+                                <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+                            </>
+                        )}
+                    </button>
+                </form>
+
+                <div className="mt-8 pt-8 border-t border-slate-100 text-center">
+                    <p className="text-slate-500 font-medium">
+                        {isLogin ? "Don't have an account?" : "Already have an account?"}
+                        <button
+                            onClick={() => setIsLogin(!isLogin)}
+                            className="ml-2 text-[#2874f0] font-bold hover:underline focus:outline-none"
+                        >
+                            {isLogin ? 'Sign Up' : 'Log In'}
+                        </button>
+                    </p>
                 </div>
             </div>
 

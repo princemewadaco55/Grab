@@ -1,10 +1,29 @@
 import { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const banners = [
-    "https://rukminim1.flixcart.com/fk-p-flap/1600/270/image/bf42fbdd3d37c8c3.jpg?q=20",
-    "https://rukminim1.flixcart.com/fk-p-flap/1600/270/image/9e9aa250df5ebba3.jpg?q=20",
-    "https://rukminim1.flixcart.com/fk-p-flap/1600/270/image/aa1b2bdcf519b468.jpg?q=20",
+    {
+        image: "https://rukminim1.flixcart.com/fk-p-flap/1600/270/image/bf42fbdd3d37c8c3.jpg?q=20",
+        title: "Mega Electronics Sale",
+        subtitle: "Up to 60% Off on Top Brands",
+        cta: "Shop Now",
+        link: "/category/electronics"
+    },
+    {
+        image: "https://rukminim1.flixcart.com/fk-p-flap/1600/270/image/9e9aa250df5ebba3.jpg?q=20",
+        title: "Fashion Fest",
+        subtitle: "Trending Styles for Everyone",
+        cta: "Explore",
+        link: "/category/fashion"
+    },
+    {
+        image: "https://rukminim1.flixcart.com/fk-p-flap/1600/270/image/aa1b2bdcf519b468.jpg?q=20",
+        title: "Home Makeover",
+        subtitle: "Decor & Furniture Deals",
+        cta: "Discover",
+        link: "/category/home"
+    },
 ];
 
 export default function Hero() {
@@ -28,37 +47,75 @@ export default function Hero() {
     };
 
     return (
-        <section className="relative bg-gray-100 mb-4 cursor-pointer overflow-hidden group">
-            <div className="w-full h-[180px] sm:h-[200px] md:h-[280px] lg:h-[320px] relative">
+        <section className="relative bg-gradient-to-br from-primary-900 via-primary-800 to-gray-900 overflow-hidden group">
+            {/* Decorative Elements */}
+            <div className="absolute inset-0 opacity-30">
+                <div className="absolute top-0 left-0 w-96 h-96 bg-primary-500 rounded-full filter blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
+                <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent-500 rounded-full filter blur-3xl translate-x-1/2 translate-y-1/2"></div>
+            </div>
+
+            <div className="w-full h-[200px] sm:h-[260px] md:h-[340px] lg:h-[400px] relative">
                 {banners.map((banner, index) => (
-                    <img
+                    <div
                         key={index}
-                        src={banner}
-                        alt={`Hero Banner ${index + 1}`}
-                        className={`absolute inset-0 w-full h-full object-cover md:object-fill transition-opacity duration-500 ease-in-out ${index === currentSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'
+                        className={`absolute inset-0 transition-all duration-700 ease-out ${index === currentSlide
+                                ? 'opacity-100 z-10 scale-100'
+                                : 'opacity-0 z-0 scale-105'
                             }`}
-                        onError={(e) => {
-                            (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?q=80&w=2070&auto=format&fit=crop';
-                        }}
-                    />
+                    >
+                        <img
+                            src={banner.image}
+                            alt={banner.title}
+                            className="absolute inset-0 w-full h-full object-cover"
+                            onError={(e) => {
+                                (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?q=80&w=2070&auto=format&fit=crop';
+                            }}
+                        />
+                        {/* Gradient Overlay */}
+                        <div className="absolute inset-0 bg-gradient-to-r from-gray-900/90 via-gray-900/50 to-transparent"></div>
+
+                        {/* Content */}
+                        <div className="absolute inset-0 flex items-center">
+                            <div className="max-w-7xl mx-auto px-6 sm:px-8 w-full">
+                                <div className={`max-w-lg transition-all duration-700 ${index === currentSlide
+                                        ? 'opacity-100 translate-x-0'
+                                        : 'opacity-0 -translate-x-10'
+                                    }`}>
+                                    <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-white mb-2 sm:mb-4 leading-tight">
+                                        {banner.title}
+                                    </h2>
+                                    <p className="text-sm sm:text-base md:text-lg text-gray-200 mb-4 sm:mb-6">
+                                        {banner.subtitle}
+                                    </p>
+                                    <Link
+                                        to={banner.link}
+                                        className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-accent-500 to-accent-600 text-white font-bold text-sm sm:text-base rounded-xl hover:from-accent-600 hover:to-accent-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+                                    >
+                                        {banner.cta}
+                                        <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 ))}
 
-                {/* Navigation Arrows (Hidden on mobile, visible on hover desktop) */}
+                {/* Navigation Arrows */}
                 <button
                     onClick={prevSlide}
-                    className="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-white/30 hover:bg-white/50 w-8 h-20 sm:w-10 sm:h-24 flex items-center justify-center rounded-r-md opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 bg-white/20 hover:bg-white/40 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300"
                 >
-                    <ChevronLeft className="text-gray-800" size={24} />
+                    <ChevronLeft className="text-white w-5 h-5 sm:w-6 sm:h-6" />
                 </button>
                 <button
                     onClick={nextSlide}
-                    className="absolute right-0 top-1/2 -translate-y-1/2 z-20 bg-white/30 hover:bg-white/50 w-8 h-20 sm:w-10 sm:h-24 flex items-center justify-center rounded-l-md opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 bg-white/20 hover:bg-white/40 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300"
                 >
-                    <ChevronRight className="text-gray-800" size={24} />
+                    <ChevronRight className="text-white w-5 h-5 sm:w-6 sm:h-6" />
                 </button>
 
                 {/* Indicators */}
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+                <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 flex gap-2 sm:gap-3 z-20">
                     {banners.map((_, index) => (
                         <button
                             key={index}
@@ -66,7 +123,9 @@ export default function Hero() {
                                 e.stopPropagation();
                                 setCurrentSlide(index);
                             }}
-                            className={`w-2 h-2 rounded-full transition-all ${index === currentSlide ? 'bg-white scale-125' : 'bg-white/50'
+                            className={`transition-all duration-300 rounded-full ${index === currentSlide
+                                    ? 'w-8 h-2 bg-accent-500'
+                                    : 'w-2 h-2 bg-white/50 hover:bg-white/80'
                                 }`}
                         />
                     ))}
@@ -75,4 +134,3 @@ export default function Hero() {
         </section>
     );
 }
-

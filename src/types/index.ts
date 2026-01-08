@@ -9,6 +9,7 @@ export interface Product {
     reviews?: number;
     inStock?: boolean;
     discount?: number;
+    original_price?: number;
 }
 
 export interface CartItem {
@@ -51,4 +52,29 @@ export interface Order {
     total_amount: number;
     address?: Address; // Make optional or match DB naming
     shipping_address?: any; // DB uses jsonb probably
+    payment_method?: string;
+}
+
+export interface Coupon {
+    id: string;
+    code: string;
+    description: string;
+    discount_amount: number;
+    min_order_value: number;
+    valid_until: string;
+    is_active: boolean;
+    created_at?: string;
+}
+
+export interface ProductReview {
+    id: string;
+    product_id: string;
+    user_id: string;
+    rating: number;
+    title: string;
+    comment: string;
+    created_at: string;
+    profiles?: {
+        full_name: string;
+    };
 }

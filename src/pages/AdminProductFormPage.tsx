@@ -2,7 +2,7 @@ import AdminLayout from '../components/AdminLayout';
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../supabase';
-import { Save, ArrowLeft } from 'lucide-react';
+import { Save, ArrowLeft, Upload, X } from 'lucide-react';
 import { useToast } from '../hooks/useToast';
 import ToastContainer from '../components/Toast';
 
@@ -12,6 +12,7 @@ export default function AdminProductFormPage() {
     const { toasts, addToast, removeToast } = useToast();
     const isEdit = !!id && id !== 'new';
 
+    const [uploading, setUploading] = useState(false);
     const [loading, setLoading] = useState(false);
     const [form, setForm] = useState({
         name: '',
@@ -110,6 +111,37 @@ export default function AdminProductFormPage() {
         }));
     };
 
+    const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        try {
+            if (!event.target.files || event.target.files.length === 0) {
+                return;
+            }
+            setUploading(true);
+
+            const file = event.target.files[0];
+            const fileExt = file.name.split('.').pop();
+            const fileName = `${Math.random()}.${fileExt}`;
+            const filePath = `${fileName}`;
+
+            const { error: uploadError } = await supabase.storage
+                .from('products')
+                .upload(filePath, file);
+
+            if (uploadError) {
+                throw uploadError;
+            }
+
+            const { data } = supabase.storage.from('products').getPublicUrl(filePath);
+
+            setForm(prev => ({ ...prev, image: data.publicUrl }));
+            addToast('Image uploaded successfully', 'success');
+        } catch (error: any) {
+            addToast(`Upload failed: ${error.message}`, 'error');
+        } finally {
+            setUploading(false);
+        }
+    };
+
     return (
         <AdminLayout>
             <div className="max-w-4xl">
@@ -183,15 +215,50 @@ export default function AdminProductFormPage() {
                         </div>
 
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Image URL</label>
-                            <input
-                                type="url"
-                                name="image"
-                                value={form.image}
-                                onChange={updateField}
-                                placeholder="https://example.com/image.jpg"
-                                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary-600 focus:ring-4 focus:ring-primary-100 outline-none"
-                            />
+                            <label className="block text-sm font-bold text-gray-700 mb-2">Product Image</label>
+                            <div className="flex items-start gap-4">
+                                {form.image && (
+                                    <div className="relative w-24 h-24 rounded-xl overflow-hidden border border-gray-200 group">
+                                        <img src={form.image} alt="Preview" className="w-full h-full object-cover" />
+                                        <button
+                                            type="button"
+                                            onClick={() => setForm({ ...form, image: '' })}
+                                            className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                                        >
+                                            <X size={12} />
+                                        </button>
+                                    </div>
+                                )}
+                                <div className="flex-1">
+                                    <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-gray-300 border-dashed rounded-xl cursor-pointer hover:bg-gray-50 transition-colors">
+                                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                            {uploading ? (
+                                                <div className="animate-spin w-6 h-6 border-2 border-primary-500 border-t-transparent rounded-full" />
+                                            ) : (
+                                                <>
+                                                    <Upload className="w-6 h-6 text-gray-400 mb-2" />
+                                                    <p className="text-sm text-gray-500"><span className="font-semibold">Click to upload</span> or drag and drop</p>
+                                                </>
+                                            )}
+                                        </div>
+                                        <input
+                                            type="file"
+                                            className="hidden"
+                                            accept="image/*"
+                                            onChange={handleImageUpload}
+                                            disabled={uploading}
+                                        />
+                                    </label>
+                                    <input
+                                        type="url"
+                                        name="image"
+                                        value={form.image}
+                                        onChange={updateField}
+                                        placeholder="Or enter image URL"
+                                        className="w-full mt-2 px-3 py-2 text-sm rounded-lg border border-gray-200 outline-none focus:border-primary-500"
+                                    />
+                                </div>
+                            </div>
                         </div>
 
                         <div className="grid md:grid-cols-3 gap-6">

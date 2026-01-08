@@ -12,31 +12,74 @@ export default function GiftCardsPage() {
     const navigate = useNavigate();
     const [user, setUser] = useState<any>(null);
     const [loading, setLoading] = useState(true);
+    const [balance, setBalance] = useState(0);
+    const [transactions, setTransactions] = useState<any[]>([]);
+
+    // Form
     const [cardNumber, setCardNumber] = useState('');
     const [pin, setPin] = useState('');
+    const [submitting, setSubmitting] = useState(false);
 
     useEffect(() => {
-        const fetchUser = async () => {
+        const fetchUserAndData = async () => {
             const { data: { user } } = await supabase.auth.getUser();
             if (!user) {
                 navigate('/login');
                 return;
             }
             setUser(user);
+
+            // Load Balance
+            const { data: balanceData } = await supabase.rpc('get_user_balance', { uid: user.id });
+            setBalance(balanceData || 0);
+
+            // Load Transactions
+            const { data: txData } = await supabase
+                .from('wallet_transactions')
+                .select('*')
+                .eq('user_id', user.id)
+                .order('created_at', { ascending: false });
+            setTransactions(txData || []);
+
             setLoading(false);
         };
-        fetchUser();
+        fetchUserAndData();
     }, [navigate]);
 
-    const handleApply = (e: React.FormEvent) => {
+    const handleApply = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (cardNumber.length < 16 || pin.length < 6) {
+        if (cardNumber.length < 5 || pin.length < 3) {
             addToast('Invalid Card Details', 'error');
             return;
         }
-        addToast('Gift Card Added Successfully', 'success');
-        setCardNumber('');
-        setPin('');
+
+        setSubmitting(true);
+        try {
+            const { data, error } = await supabase.rpc('redeem_gift_card', {
+                claim_code: cardNumber,
+                claim_pin: pin
+            });
+
+            if (error) throw error;
+
+            addToast(`Successfully added ₹${data.amount} to your balance`, 'success');
+            setBalance(prev => prev + data.amount);
+            setCardNumber('');
+            setPin('');
+
+            // Refresh transactions
+            const { data: txData } = await supabase
+                .from('wallet_transactions')
+                .select('*')
+                .eq('user_id', user.id)
+                .order('created_at', { ascending: false });
+            setTransactions(txData || []);
+
+        } catch (error: any) {
+            addToast(error.message || 'Failed to redeem gift card', 'error');
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     if (loading) {
@@ -65,7 +108,7 @@ export default function GiftCardsPage() {
                             <div className="flex items-center justify-between bg-gradient-to-r from-blue-50 to-purple-50 border border-gray-200 rounded p-6 mb-10 max-w-lg">
                                 <div>
                                     <h2 className="text-base text-gray-500 mb-2">Total Balance</h2>
-                                    <div className="text-4xl font-bold text-gray-900">₹0</div>
+                                    <div className="text-4xl font-bold text-gray-900">₹{balance.toLocaleString('en-IN')}</div>
                                 </div>
                                 <img
                                     src="https://static-assets-web.flixcart.com/fk-p-linchpin-web/fk-cp-zion/img/gift-card_5f58c4.png"
@@ -103,8 +146,12 @@ export default function GiftCardsPage() {
                                         />
                                     </div>
                                 </div>
-                                <button type="submit" className="bg-[#fb641b] text-white font-semibold px-10 py-4 h-14 uppercase text-base shadow-md rounded hover:shadow-lg transition-shadow">
-                                    Apply
+                                <button
+                                    type="submit"
+                                    disabled={submitting}
+                                    className="bg-[#fb641b] text-white font-semibold px-10 py-4 h-14 uppercase text-base shadow-md rounded hover:shadow-lg transition-shadow disabled:opacity-50"
+                                >
+                                    {submitting ? 'Applying...' : 'Apply'}
                                 </button>
                             </form>
 
@@ -112,9 +159,25 @@ export default function GiftCardsPage() {
 
                             {/* Transaction History */}
                             <h2 className="text-lg font-semibold text-gray-900 mb-6">Your Transactions</h2>
-                            <div className="text-gray-500 text-base text-center py-12 bg-gray-50 rounded">
-                                No transaction history available
-                            </div>
+                            {transactions.length === 0 ? (
+                                <div className="text-gray-500 text-base text-center py-12 bg-gray-50 rounded">
+                                    No transaction history available
+                                </div>
+                            ) : (
+                                <div className="space-y-4">
+                                    {transactions.map((tx) => (
+                                        <div key={tx.id} className="flex justify-between items-center p-4 border border-gray-100 rounded hover:bg-gray-50">
+                                            <div>
+                                                <p className="font-semibold text-gray-900">{tx.description}</p>
+                                                <p className="text-sm text-gray-500">{new Date(tx.created_at).toLocaleDateString()}</p>
+                                            </div>
+                                            <span className={`font-bold ${tx.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                                {tx.amount > 0 ? '+' : ''}₹{Math.abs(tx.amount).toLocaleString('en-IN')}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

@@ -1,323 +1,205 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Plus, Minus, ShieldCheck } from "lucide-react";
-import { useCart } from "../hooks/useCart";
-import Footer from "../components/Footer";
-import Header from "../components/Header";
-import { supabase } from "../supabase";
-import { useToast } from "../hooks/useToast";
-import ToastContainer from "../components/Toast";
+import { Link, useNavigate } from 'react-router-dom';
+import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, Truck, Shield } from 'lucide-react';
+import { useCart } from '../hooks/useCart';
+import { useToast } from '../hooks/useToast';
+import Header from '../components/Header';
+import Footer from '../components/Footer';
+import ToastContainer from '../components/Toast';
 
 export default function CartPage() {
-    const [couponCode, setCouponCode] = useState('');
-    const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
+    const navigate = useNavigate();
+    const { cart, updateQuantity, removeFromCart, total, itemCount, clearCart } = useCart();
     const { toasts, addToast, removeToast } = useToast();
 
-    const { cart, updateQuantity, removeFromCart, total, itemCount } = useCart();
-    const navigate = useNavigate();
-
-    // Calculate details
-    const mrp = cart.reduce((acc, item) => acc + (item.product.price * item.quantity), 0);
-    const standardDiscount = mrp - total;
-    const couponDiscount = appliedCoupon ? appliedCoupon.discount_amount : 0;
-    const finalTotal = total - couponDiscount;
-
-    const handleApplyCoupon = async () => {
-        if (!couponCode.trim()) {
-            addToast('Please enter a coupon code', 'warning');
-            return;
-        }
-
-        const { data, error } = await supabase
-            .from('coupons')
-            .select('*')
-            .eq('code', couponCode.toUpperCase())
-            .single();
-
-        if (error || !data) {
-            addToast('Invalid coupon code', 'error');
-            setAppliedCoupon(null);
-            return;
-        }
-
-        if (new Date(data.valid_until) < new Date()) {
-            addToast('This coupon has expired', 'error');
-            return;
-        }
-
-        if (total < data.min_order_value) {
-            addToast(`Minimum order value of ₹${data.min_order_value} required`, 'warning');
-            return;
-        }
-
-        setAppliedCoupon(data);
-        addToast(`Coupon '${data.code}' applied! You save ₹${data.discount_amount}`, 'success');
+    const handleRemove = (productId: string, productName: string) => {
+        removeFromCart(productId);
+        addToast(`Removed ${productName}`, 'info');
     };
 
-    const handleRemoveCoupon = () => {
-        setAppliedCoupon(null);
-        setCouponCode('');
-        addToast('Coupon removed', 'info');
-    };
+    const shipping = total >= 499 ? 0 : 49;
+    const grandTotal = total + shipping;
+
+    if (cart.length === 0) {
+        return (
+            <div className="min-h-screen bg-slate-50 flex flex-col">
+                <Header cartItemCount={0} />
+                <div className="h-[120px] md:h-[140px]" />
+
+                <main className="flex-1 flex items-center justify-center px-4">
+                    <div className="text-center max-w-md">
+                        <div className="w-24 h-24 bg-gradient-to-br from-primary-100 to-accent-100 rounded-3xl flex items-center justify-center mx-auto mb-6">
+                            <ShoppingBag className="w-12 h-12 text-primary-500" />
+                        </div>
+                        <h2 className="text-2xl font-bold text-slate-900 mb-2">Your cart is empty</h2>
+                        <p className="text-slate-500 mb-8">Looks like you haven't added anything to your cart yet.</p>
+                        <Link to="/" className="btn btn-primary px-8 py-3">
+                            Start Shopping <ArrowRight className="w-5 h-5" />
+                        </Link>
+                    </div>
+                </main>
+
+                <Footer />
+                <ToastContainer toasts={toasts} onRemove={removeToast} />
+            </div>
+        );
+    }
 
     return (
-        <div className="min-h-screen bg-[#f1f3f6] flex flex-col">
-            {/* Header */}
+        <div className="min-h-screen bg-slate-50 flex flex-col">
             <Header cartItemCount={itemCount} />
+            <div className="h-32 sm:h-36 md:h-40" />
 
-            {/* Spacer for fixed header */}
-            <div className="h-[72px]" />
+            <main className="flex-1 py-6">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6">
+                    {/* Breadcrumb */}
+                    <nav className="flex items-center gap-2 text-sm mb-6">
+                        <Link to="/" className="text-slate-500 hover:text-primary-600">Home</Link>
+                        <span className="text-slate-400">/</span>
+                        <span className="text-slate-900 font-medium">Shopping Cart</span>
+                    </nav>
 
-            {/* Main Content */}
-            <main className="flex-1 py-4">
-                <div className="max-w-[1200px] mx-auto px-4">
-                    <div className="flex flex-col lg:flex-row gap-4">
+                    <div className="flex items-center gap-4 mb-6">
+                        <h1 className="text-2xl font-bold text-slate-900">Shopping Cart</h1>
+                        <span className="px-3 py-1 bg-primary-100 text-primary-700 text-sm font-semibold rounded-full">
+                            {itemCount} {itemCount === 1 ? 'item' : 'items'}
+                        </span>
+                    </div>
 
-                        {/* LEFT COLUMN: Cart Items */}
-                        <div className="lg:flex-[2]">
-                            {/* Address Bar */}
-                            <div className="bg-white px-5 py-3 rounded-sm shadow-sm mb-3 flex items-center justify-between">
-                                <div className="flex items-center gap-3 text-[14px]">
-                                    <span className="text-[#212121]">
-                                        Deliver to: <span className="font-semibold">Prince Mewada, 380001</span>
-                                    </span>
-                                    <span className="bg-[#f0f0f0] px-2 py-0.5 rounded-sm text-[11px] text-[#878787] font-medium">
-                                        HOME
-                                    </span>
-                                </div>
-                                <button className="text-[#2874f0] font-medium text-[14px] border border-[#e0e0e0] px-4 py-2 rounded-sm bg-white hover:shadow-sm transition-shadow">
-                                    Change
-                                </button>
-                            </div>
+                    <div className="grid lg:grid-cols-3 gap-8">
+                        {/* Items */}
+                        <div className="lg:col-span-2 space-y-4">
+                            {cart.map((item) => (
+                                <div key={item.product.id} className="bg-white rounded-2xl shadow-soft p-4 sm:p-5 border border-slate-100">
+                                    <div className="flex gap-4">
+                                        <Link to={`/product/${item.product.id}`} className="w-24 h-24 sm:w-28 sm:h-28 bg-slate-50 rounded-xl overflow-hidden flex-shrink-0">
+                                            <img
+                                                src={item.product.image || 'https://via.placeholder.com/100'}
+                                                alt={item.product.name}
+                                                className="w-full h-full object-cover"
+                                            />
+                                        </Link>
 
-                            {cart.length === 0 ? (
-                                <div className="bg-white p-8 rounded-sm shadow-sm text-center py-16">
-                                    <img
-                                        src="https://rukminim1.flixcart.com/www/800/800/promos/16/05/2019/d438a32e-765a-4d8b-b4a6-520b560971e8.png?q=90"
-                                        alt="Empty Cart"
-                                        className="h-[162px] mx-auto mb-6"
-                                    />
-                                    <h3 className="text-[18px] font-medium text-[#212121] mb-2">Your cart is empty!</h3>
-                                    <p className="text-[14px] text-[#878787] mb-6">Add items to it now.</p>
-                                    <Link
-                                        to="/"
-                                        className="inline-block px-16 py-3 bg-[#2874f0] text-white font-medium text-[14px] shadow-sm hover:shadow-md rounded-sm uppercase"
-                                    >
-                                        Shop Now
-                                    </Link>
-                                </div>
-                            ) : (
-                                <div className="bg-white rounded-sm shadow-sm">
-                                    {/* Cart Header */}
-                                    <div className="px-6 py-4 border-b border-[#f0f0f0]">
-                                        <h2 className="text-[18px] font-medium text-[#212121]">
-                                            My Cart ({itemCount})
-                                        </h2>
-                                    </div>
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex justify-between gap-2">
+                                                <div>
+                                                    <p className="text-xs font-semibold text-primary-600 uppercase">{item.product.category}</p>
+                                                    <Link to={`/product/${item.product.id}`}>
+                                                        <h3 className="font-semibold text-slate-800 line-clamp-2 hover:text-primary-600 mt-1">
+                                                            {item.product.name}
+                                                        </h3>
+                                                    </Link>
+                                                </div>
+                                                <button
+                                                    onClick={() => handleRemove(item.product.id, item.product.name)}
+                                                    className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors h-fit"
+                                                    title="Remove item"
+                                                >
+                                                    <Trash2 className="w-5 h-5" />
+                                                </button>
+                                            </div>
 
-                                    {/* Cart Items */}
-                                    {cart.map((item, index) => (
-                                        <div
-                                            key={item.product.id}
-                                            className={`p-6 ${index !== cart.length - 1 ? 'border-b border-[#f0f0f0]' : ''}`}
-                                        >
-                                            <div className="flex gap-6">
-                                                {/* Image - Larger size */}
-                                                <div className="w-[140px] flex-shrink-0">
-                                                    <div className="w-[140px] h-[140px] flex items-center justify-center bg-[#f5f5f5] rounded-sm">
-                                                        <img
-                                                            src={item.product.image || ''}
-                                                            alt={item.product.name}
-                                                            className="max-h-full max-w-full object-contain"
-                                                        />
-                                                    </div>
-                                                    {/* Quantity Controls - Below Image */}
-                                                    <div className="flex items-center justify-center gap-2 mt-4">
-                                                        <button
-                                                            disabled={item.quantity <= 1}
-                                                            onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
-                                                            className="w-[28px] h-[28px] rounded-full border border-[#c2c2c2] flex items-center justify-center disabled:opacity-30 hover:bg-gray-50 bg-white"
-                                                        >
-                                                            <Minus size={14} className="text-[#212121]" />
-                                                        </button>
-                                                        <div className="w-[45px] text-center border border-[#c2c2c2] py-1 font-medium text-[14px] bg-white text-[#212121]">
-                                                            {item.quantity}
-                                                        </div>
-                                                        <button
-                                                            onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                                                            className="w-[28px] h-[28px] rounded-full border border-[#c2c2c2] flex items-center justify-center hover:bg-gray-50 bg-white"
-                                                        >
-                                                            <Plus size={14} className="text-[#212121]" />
-                                                        </button>
-                                                    </div>
+                                            <div className="flex items-center justify-between mt-4">
+                                                <div className="flex items-center border border-slate-200 rounded-lg">
+                                                    <button
+                                                        onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                                                        className="w-9 h-9 flex items-center justify-center text-slate-600 hover:bg-slate-50 rounded-l-lg transition-colors"
+                                                        disabled={item.quantity <= 1}
+                                                    >
+                                                        <Minus className="w-4 h-4" />
+                                                    </button>
+                                                    <span className="w-10 text-center font-semibold text-slate-900">{item.quantity}</span>
+                                                    <button
+                                                        onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+                                                        className="w-9 h-9 flex items-center justify-center text-slate-600 hover:bg-slate-50 rounded-r-lg transition-colors"
+                                                    >
+                                                        <Plus className="w-4 h-4" />
+                                                    </button>
                                                 </div>
 
-                                                {/* Product Info */}
-                                                <div className="flex-1 min-w-0">
-                                                    {/* Product Name */}
-                                                    <Link
-                                                        to={`/product/${item.product.id}`}
-                                                        className="text-[16px] text-[#212121] hover:text-[#2874f0] line-clamp-2 mb-2 block transition-colors"
-                                                    >
-                                                        {item.product.name}
-                                                    </Link>
-
-                                                    {/* Seller */}
-                                                    <p className="text-[14px] text-[#878787] mb-4">
-                                                        Seller: <span className="text-[#2874f0]">SuperComNet</span>
+                                                <div className="text-right">
+                                                    <p className="text-lg font-bold text-slate-900">
+                                                        ₹{(item.product.price * item.quantity).toLocaleString('en-IN')}
                                                     </p>
-
-                                                    {/* Price Section - Better spacing */}
-                                                    <div className="flex items-baseline gap-3 mb-4">
-                                                        <span className="text-[18px] font-semibold text-[#212121]">
-                                                            ₹{(item.product.price * (1 - (item.product.discount || 0) / 100)).toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                                                        </span>
-                                                        <span className="text-[14px] text-[#878787] line-through">
-                                                            ₹{item.product.price.toLocaleString()}
-                                                        </span>
-                                                        <span className="text-[14px] font-medium text-[#388e3c]">
-                                                            {item.product.discount}% Off
-                                                        </span>
-                                                    </div>
-
-                                                    {/* Delivery Info */}
-                                                    <p className="text-[13px] text-[#212121] mb-4">
-                                                        Delivery by <span className="font-medium">Tomorrow, Sun</span> |
-                                                        <span className="text-[#388e3c] font-medium ml-1">Free</span>
-                                                        <span className="text-[#878787] line-through ml-1">₹40</span>
+                                                    <p className="text-xs text-slate-500">
+                                                        ₹{item.product.price.toLocaleString('en-IN')} each
                                                     </p>
-
-                                                    {/* Action Buttons - Clear separation */}
-                                                    <div className="flex items-center gap-4 pt-2">
-                                                        <button
-                                                            onClick={() => navigate(`/product/${item.product.id}`)}
-                                                            className="text-[14px] font-semibold text-[#212121] hover:text-[#2874f0] uppercase tracking-wide transition-colors"
-                                                        >
-                                                            Save for Later
-                                                        </button>
-                                                        <span className="text-[#e0e0e0]">|</span>
-                                                        <button
-                                                            onClick={() => removeFromCart(item.product.id)}
-                                                            className="text-[14px] font-semibold text-[#212121] hover:text-[#2874f0] uppercase tracking-wide transition-colors"
-                                                        >
-                                                            Remove
-                                                        </button>
-                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    ))}
-
-                                    {/* Place Order Bar */}
-                                    <div className="bg-white border-t border-[#e0e0e0] px-6 py-4 flex justify-end sticky bottom-0 shadow-[0_-2px_10px_rgba(0,0,0,0.1)]">
-                                        <button
-                                            onClick={() => navigate('/checkout', { state: { appliedCoupon, finalTotal } })}
-                                            className="bg-[#fb641b] text-white font-semibold text-[16px] px-20 py-4 uppercase rounded-sm shadow-sm hover:shadow-md transition-shadow"
-                                        >
-                                            Place Order
-                                        </button>
                                     </div>
                                 </div>
-                            )}
+                            ))}
+
+                            <button
+                                onClick={() => { clearCart(); addToast('Cart cleared', 'info'); }}
+                                className="text-sm text-red-500 hover:text-red-600 font-medium hover:underline"
+                            >
+                                Clear entire cart
+                            </button>
                         </div>
 
-                        {/* RIGHT COLUMN: Price Details */}
-                        {cart.length > 0 && (
-                            <div className="lg:flex-1 lg:max-w-[380px]">
-                                <div className="sticky top-[88px] space-y-3">
-                                    {/* Apply Coupon Section */}
-                                    <div className="bg-white rounded-sm shadow-sm p-4">
-                                        <div className="text-[#878787] font-semibold uppercase text-[12px] mb-3 tracking-wide">
-                                            Apply Coupon
-                                        </div>
-                                        <div className="flex gap-2">
-                                            <input
-                                                type="text"
-                                                disabled={!!appliedCoupon}
-                                                value={couponCode}
-                                                onChange={(e) => setCouponCode(e.target.value)}
-                                                placeholder="Enter coupon code"
-                                                className="flex-1 border border-[#c2c2c2] rounded-sm px-3 py-2.5 text-[14px] outline-none focus:border-[#2874f0] uppercase placeholder:normal-case disabled:bg-gray-50"
-                                            />
-                                            {appliedCoupon ? (
-                                                <button
-                                                    onClick={handleRemoveCoupon}
-                                                    className="text-red-500 font-semibold text-[14px] px-4 uppercase hover:text-red-600 transition-colors"
-                                                >
-                                                    Remove
-                                                </button>
-                                            ) : (
-                                                <button
-                                                    onClick={handleApplyCoupon}
-                                                    className="text-[#2874f0] font-semibold text-[14px] px-4 uppercase hover:text-[#1a5dc9] transition-colors"
-                                                >
-                                                    Apply
-                                                </button>
-                                            )}
-                                        </div>
-                                        {appliedCoupon && (
-                                            <div className="mt-3 text-[#388e3c] text-[13px] flex items-center gap-1.5">
-                                                <ShieldCheck size={16} />
-                                                Coupon applied successfully!
-                                            </div>
+                        {/* Summary */}
+                        <div className="lg:col-span-1">
+                            <div className="bg-white rounded-2xl shadow-soft p-6 sticky top-36 border border-slate-100">
+                                <h2 className="font-bold text-slate-900 text-lg mb-6">Order Summary</h2>
+
+                                <div className="space-y-3 mb-6">
+                                    <div className="flex justify-between">
+                                        <span className="text-slate-600">Subtotal ({itemCount} items)</span>
+                                        <span className="font-semibold text-slate-900">₹{total.toLocaleString('en-IN')}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span className="text-slate-600">Shipping</span>
+                                        {shipping === 0 ? (
+                                            <span className="font-semibold text-green-600">FREE</span>
+                                        ) : (
+                                            <span className="font-semibold text-slate-900">₹{shipping}</span>
                                         )}
                                     </div>
+                                    {shipping > 0 && (
+                                        <p className="text-xs text-slate-500 bg-amber-50 p-2 rounded-lg">
+                                            Add ₹{499 - total} more for free shipping!
+                                        </p>
+                                    )}
+                                </div>
 
-                                    {/* Price Summary */}
-                                    <div className="bg-white rounded-sm shadow-sm">
-                                        <div className="text-[#878787] font-semibold border-b border-[#f0f0f0] px-5 py-3 uppercase text-[12px] tracking-wide">
-                                            Price Details
-                                        </div>
-                                        <div className="p-5 space-y-4">
-                                            <div className="flex justify-between text-[15px]">
-                                                <span className="text-[#212121]">Price ({itemCount} items)</span>
-                                                <span className="text-[#212121]">₹{mrp.toLocaleString()}</span>
-                                            </div>
-                                            <div className="flex justify-between text-[15px]">
-                                                <span className="text-[#212121]">Discount</span>
-                                                <span className="text-[#388e3c]">− ₹{standardDiscount.toLocaleString()}</span>
-                                            </div>
-                                            {appliedCoupon && (
-                                                <div className="flex justify-between text-[15px]">
-                                                    <span className="text-[#212121]">Coupon Discount</span>
-                                                    <span className="text-[#388e3c]">− ₹{couponDiscount.toLocaleString()}</span>
-                                                </div>
-                                            )}
-                                            <div className="flex justify-between text-[15px]">
-                                                <span className="text-[#212121]">Delivery Charges</span>
-                                                <span className="text-[#388e3c]">Free</span>
-                                            </div>
+                                <div className="border-t border-slate-200 pt-4 mb-6">
+                                    <div className="flex justify-between">
+                                        <span className="font-bold text-slate-900 text-lg">Total</span>
+                                        <span className="text-2xl font-bold text-slate-900">₹{grandTotal.toLocaleString('en-IN')}</span>
+                                    </div>
+                                    <p className="text-xs text-slate-500 mt-1">Including all taxes</p>
+                                </div>
 
-                                            <div className="border-t border-dashed border-[#e0e0e0] pt-4 mt-4">
-                                                <div className="flex justify-between text-[18px] font-semibold">
-                                                    <span className="text-[#212121]">Total Amount</span>
-                                                    <span className="text-[#212121]">₹{finalTotal.toLocaleString()}</span>
-                                                </div>
-                                            </div>
+                                <button
+                                    onClick={() => navigate('/checkout')}
+                                    className="w-full btn btn-primary py-4 text-base mb-4"
+                                >
+                                    Proceed to Checkout <ArrowRight className="w-5 h-5" />
+                                </button>
 
-                                            <div className="border-t border-dashed border-[#e0e0e0] pt-4">
-                                                <p className="text-[#388e3c] font-medium text-[14px]">
-                                                    You will save ₹{(standardDiscount + couponDiscount).toLocaleString()} on this order
-                                                </p>
-                                            </div>
-                                        </div>
+                                <Link to="/" className="block text-center text-sm text-primary-600 font-medium hover:underline">
+                                    ← Continue Shopping
+                                </Link>
 
-                                        {/* Trust Badge */}
-                                        <div className="px-5 py-4 border-t border-[#f0f0f0] flex items-center gap-3 text-[#878787] text-[13px] bg-[#fafafa]">
-                                            <ShieldCheck size={24} className="text-[#878787] flex-shrink-0" />
-                                            <span>Safe and Secure Payments. Easy returns. 100% Authentic products.</span>
-                                        </div>
+                                {/* Trust */}
+                                <div className="mt-6 pt-6 border-t border-slate-100 space-y-3">
+                                    <div className="flex items-center gap-2 text-sm text-slate-600">
+                                        <Shield className="w-4 h-4 text-green-600" />
+                                        Secure checkout
+                                    </div>
+                                    <div className="flex items-center gap-2 text-sm text-slate-600">
+                                        <Truck className="w-4 h-4 text-primary-600" />
+                                        Free delivery over ₹499
                                     </div>
                                 </div>
                             </div>
-                        )}
+                        </div>
                     </div>
                 </div>
             </main>
 
-            {/* Footer */}
             <Footer />
-
             <ToastContainer toasts={toasts} onRemove={removeToast} />
         </div>
     );

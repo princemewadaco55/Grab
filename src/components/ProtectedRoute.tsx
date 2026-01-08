@@ -5,9 +5,10 @@ import { supabase } from '../supabase';
 interface ProtectedRouteProps {
     children: React.ReactNode;
     allowedRoles?: string[];
+    requireVerifiedEmail?: boolean;
 }
 
-export default function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
+export default function ProtectedRoute({ children, allowedRoles, requireVerifiedEmail = false }: ProtectedRouteProps) {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
     const [authenticated, setAuthenticated] = useState(false);
@@ -40,6 +41,16 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
                 setLoading(false);
                 return;
             }
+        }
+
+        // Check email verification if required
+        if (requireVerifiedEmail && !session.user.email_confirmed_at) {
+            console.log('Email verification required but user is not verified');
+            // Store the intended destination
+            sessionStorage.setItem('redirect_after_verification', window.location.pathname);
+            navigate('/resend-verification');
+            setLoading(false);
+            return;
         }
 
         setAuthenticated(true);
