@@ -7,29 +7,48 @@ const STATES = ['Maharashtra', 'Delhi', 'Karnataka', 'Tamil Nadu', 'West Bengal'
 const STREETS = ['123 Main St', '456 Park Ave', '789 Gandhi Rd', '321 Nehru Marg'];
 
 export const seedOrders = async () => {
-    const orders = [];
-    const statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+    // 1. Get valid products to link to
+    const { data: products } = await supabase.from('products').select('id, price').limit(20);
 
-    // We need a valid user_id usually, but if the table allows null or we don't have auth setup effectively for this test,
-    // we might hit constraints. However, in this dev setup, let's try to get a random user or create without one if allowed.
-    // For now, let's assume we can insert without user_id or use a placeholder if RLS allows.
-    // BETTER: Fetch a real user id.
+    if (!products || products.length === 0) {
+        console.error('No products found. Run product seeder first.');
+        return { success: false, error: 'No products found' };
+    }
 
-    const { data: users } = await supabase.auth.getUser();
-    // Actually auth.getUser() gets current user. We need a list of ids from profiles maybe?
-    // Let's first try to check if we can get a user from 'profiles' table if it exists.
-
+    // 2. Get a user if possible
     const { data: profiles } = await supabase.from('profiles').select('id').limit(1);
     const userId = profiles && profiles.length > 0 ? profiles[0].id : null;
+
+    const statuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+
+    // items to insert later
+    const allOrderItems = [];
 
     for (let i = 0; i < 20; i++) {
         const status = statuses[Math.floor(Math.random() * statuses.length)];
         const name = NAMES[Math.floor(Math.random() * NAMES.length)];
         const city = CITIES[Math.floor(Math.random() * CITIES.length)];
 
-        orders.push({
-            user_id: userId, // Might be null, hope DB schema allows or we have a user
-            total_amount: Math.floor(Math.random() * 10000) + 500,
+        // Pick 1-3 random products
+        const orderItems = [];
+        const numItems = Math.floor(Math.random() * 3) + 1;
+        let totalAmount = 0;
+
+        for (let j = 0; j < numItems; j++) {
+            const product = products[Math.floor(Math.random() * products.length)];
+            const quantity = Math.floor(Math.random() * 2) + 1;
+            orderItems.push({
+                product_id: product.id,
+                quantity: quantity,
+                price: product.price
+            });
+            totalAmount += product.price * quantity;
+        }
+
+        // We need to insert order first to get ID
+        const { data: orderData, error: orderError } = await supabase.from('orders').insert({
+            user_id: userId,
+            total_amount: totalAmount,
             status: status,
             payment_method: Math.random() > 0.5 ? 'UPI' : 'Card',
             shipping_address: {
@@ -40,18 +59,34 @@ export const seedOrders = async () => {
                 zipCode: '400001',
                 phone: '9876543210'
             },
-            items: [ // Adding dummy items json structure
-                { id: '1', name: 'Product A', price: 1000, quantity: 1 },
-                { id: '2', name: 'Product B', price: 500, quantity: 2 }
-            ]
-        });
+            // Some schemas might require items json for display, keeping it just in case, but real relational data is in order_items
+            items: orderItems
+        }).select().single();
+
+        if (orderError) {
+            console.error('Error inserting order:', orderError);
+            continue;
+        }
+
+        if (orderData) {
+            // Prepare order items
+            for (const item of orderItems) {
+                allOrderItems.push({
+                    order_id: orderData.id,
+                    product_id: item.product_id,
+                    quantity: item.quantity,
+                    price: item.price
+                });
+            }
+        }
     }
 
-    const { error } = await supabase.from('orders').insert(orders);
-
-    if (error) {
-        console.error('Error seeding orders:', error);
-        return { success: false, error };
+    if (allOrderItems.length > 0) {
+        const { error: itemsError } = await supabase.from('order_items').insert(allOrderItems);
+        if (itemsError) {
+            console.error('Error seeding order items:', itemsError);
+            return { success: false, error: itemsError };
+        }
     }
 
     return { success: true };
