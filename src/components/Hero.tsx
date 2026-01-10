@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import bearHotDeal from '../assets/bear-hot-deal.png';
 
 const banners = [
     {
@@ -54,13 +55,13 @@ export default function Hero() {
                 <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent-500 rounded-full filter blur-3xl translate-x-1/2 translate-y-1/2"></div>
             </div>
 
-            <div className="w-full h-[200px] sm:h-[260px] md:h-[340px] lg:h-[400px] relative">
+            <div className="w-full h-[160px] sm:h-[200px] md:h-[260px] lg:h-[300px] relative">
                 {banners.map((banner, index) => (
                     <div
                         key={index}
                         className={`absolute inset-0 transition-all duration-700 ease-out ${index === currentSlide
-                                ? 'opacity-100 z-10 scale-100'
-                                : 'opacity-0 z-0 scale-105'
+                            ? 'opacity-100 z-10 scale-100'
+                            : 'opacity-0 z-0 scale-105'
                             }`}
                     >
                         <img
@@ -77,23 +78,35 @@ export default function Hero() {
                         {/* Content */}
                         <div className="absolute inset-0 flex items-center">
                             <div className="max-w-7xl mx-auto px-6 sm:px-8 w-full">
-                                <div className={`max-w-lg transition-all duration-700 ${index === currentSlide
+                                <div className="flex items-center justify-between">
+                                    <div className={`max-w-lg transition-all duration-700 ${index === currentSlide
                                         ? 'opacity-100 translate-x-0'
                                         : 'opacity-0 -translate-x-10'
-                                    }`}>
-                                    <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-white mb-2 sm:mb-4 leading-tight">
-                                        {banner.title}
-                                    </h2>
-                                    <p className="text-sm sm:text-base md:text-lg text-gray-200 mb-4 sm:mb-6">
-                                        {banner.subtitle}
-                                    </p>
-                                    <Link
-                                        to={banner.link}
-                                        className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-accent-500 to-accent-600 text-white font-bold text-sm sm:text-base rounded-xl hover:from-accent-600 hover:to-accent-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5"
-                                    >
-                                        {banner.cta}
-                                        <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
-                                    </Link>
+                                        }`}>
+                                        <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-white mb-2 sm:mb-3 leading-tight">
+                                            {banner.title}
+                                        </h2>
+                                        <p className="text-xs sm:text-sm md:text-base text-gray-200 mb-3 sm:mb-5">
+                                            {banner.subtitle}
+                                        </p>
+                                        <Link
+                                            to={banner.link}
+                                            className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-accent-500 to-accent-600 text-white font-bold text-xs sm:text-sm rounded-xl hover:from-accent-600 hover:to-accent-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+                                        >
+                                            {banner.cta}
+                                            <ChevronRight className="w-4 h-4" />
+                                        </Link>
+                                    </div>
+
+                                    {/* Bear Mascot with Hot Deal Card */}
+                                    <div
+                                        className={`hidden md:block w-32 h-32 lg:w-40 lg:h-40 xl:w-48 xl:h-48 bg-contain bg-no-repeat bg-center animate-float drop-shadow-2xl transition-all duration-700 ${index === currentSlide
+                                            ? 'opacity-100 translate-y-0'
+                                            : 'opacity-0 translate-y-10'
+                                            }`}
+                                        style={{ backgroundImage: `url(${bearHotDeal})` }}
+                                        aria-label="Bear holding hot deal card"
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -124,8 +137,8 @@ export default function Hero() {
                                 setCurrentSlide(index);
                             }}
                             className={`transition-all duration-300 rounded-full ${index === currentSlide
-                                    ? 'w-8 h-2 bg-accent-500'
-                                    : 'w-2 h-2 bg-white/50 hover:bg-white/80'
+                                ? 'w-8 h-2 bg-accent-500'
+                                : 'w-2 h-2 bg-white/50 hover:bg-white/80'
                                 }`}
                         />
                     ))}

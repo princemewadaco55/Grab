@@ -1,73 +1,104 @@
-import { Link } from "react-router-dom";
-import { ShoppingBag, Shield, Truck } from "lucide-react";
+import { Link } from 'react-router-dom';
+import { ShoppingBag, Shield, Truck, ArrowLeft } from 'lucide-react';
 
 export default function AuthGatewayPage() {
+    const roles = [
+        {
+            id: 'customer',
+            title: 'Customer',
+            description: 'Shop millions of products, track orders, and manage your account',
+            icon: ShoppingBag,
+            link: '/auth/customer',
+            linkText: 'Login / Sign Up',
+            bgColor: 'bg-blue-50',
+            iconColor: 'text-blue-600',
+            buttonColor: 'text-blue-600 hover:text-blue-700',
+        },
+        {
+            id: 'admin',
+            title: 'Admin',
+            description: 'Manage inventory, orders, customers, and view analytics',
+            icon: Shield,
+            link: '/auth/admin',
+            linkText: 'Access Dashboard',
+            bgColor: 'bg-green-50',
+            iconColor: 'text-green-600',
+            buttonColor: 'text-green-600 hover:text-green-700',
+        },
+        {
+            id: 'delivery',
+            title: 'Delivery',
+            description: 'View assigned routes, manage deliveries, and track earnings',
+            icon: Truck,
+            link: '/auth/delivery',
+            linkText: 'Fleet Access',
+            bgColor: 'bg-orange-50',
+            iconColor: 'text-orange-600',
+            buttonColor: 'text-orange-600 hover:text-orange-700',
+        },
+    ];
+
     return (
-        <div className="min-h-screen bg-[#f1f3f6] flex items-center justify-center p-8">
-            <div className="w-full max-w-[1000px]">
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4">
+            <div className="max-w-6xl w-full">
                 {/* Header */}
-                <div className="text-center mb-16">
-                    <Link to="/" className="inline-block mb-6 transform hover:scale-105 transition-transform duration-300">
-                        <h1 className="text-5xl font-bold text-[#2874f0] tracking-tight">Grab<span className="text-slate-800">Portal</span></h1>
-                        <p className="text-sm text-slate-500 font-medium tracking-widest uppercase mt-2">Secure Access Gateway</p>
-                    </Link>
-                    <p className="text-slate-500 text-xl mt-4 font-light">Select your role to continue</p>
+                <div className="text-center mb-12">
+                    <h1 className="text-5xl font-black text-gray-900 mb-3">
+                        GrabPortal
+                    </h1>
+                    <p className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-8">
+                        Secure Access Gateway
+                    </p>
+                    <p className="text-gray-600 text-lg">
+                        Select your role to continue
+                    </p>
                 </div>
 
-                {/* Portal Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {/* Role Cards */}
+                <div className="grid md:grid-cols-3 gap-6 mb-8">
+                    {roles.map((role) => {
+                        const Icon = role.icon;
+                        return (
+                            <Link
+                                key={role.id}
+                                to={role.link}
+                                className="bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all p-8 flex flex-col items-center text-center group cursor-pointer"
+                            >
+                                {/* Icon */}
+                                <div className={`w-20 h-20 ${role.bgColor} rounded-2xl flex items-center justify-center mb-6`}>
+                                    <Icon className={`w-10 h-10 ${role.iconColor}`} />
+                                </div>
 
-                    {/* Customer Portal */}
-                    <Link
-                        to="/auth/customer"
-                        className="group bg-white shadow-soft hover:shadow-xl hover:-translate-y-2 transition-all p-8 text-center rounded-3xl border border-slate-100/50"
-                    >
-                        <div className="w-24 h-24 bg-blue-50 group-hover:bg-[#2874f0] transition-colors rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-sm">
-                            <ShoppingBag className="text-[#2874f0] group-hover:text-white transition-colors" size={40} />
-                        </div>
-                        <h2 className="text-2xl font-bold text-slate-900 mb-3 tracking-tight">Customer</h2>
-                        <p className="text-slate-500 text-base mb-8 leading-relaxed font-medium">Shop millions of products, track orders, and manage your account</p>
-                        <div className="text-[#2874f0] font-bold text-lg flex items-center justify-center gap-2 group-hover:gap-3 transition-all">
-                            Login / Sign Up <span className="text-2xl">→</span>
-                        </div>
-                    </Link>
+                                {/* Title */}
+                                <h2 className="text-2xl font-bold text-gray-900 mb-3">
+                                    {role.title}
+                                </h2>
 
-                    {/* Admin Portal */}
-                    <Link
-                        to="/auth/admin"
-                        className="group bg-white shadow-soft hover:shadow-xl hover:-translate-y-2 transition-all p-8 text-center rounded-3xl border border-slate-100/50"
-                    >
-                        <div className="w-24 h-24 bg-green-50 group-hover:bg-[#388e3c] transition-colors rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-sm">
-                            <Shield className="text-[#388e3c] group-hover:text-white transition-colors" size={40} />
-                        </div>
-                        <h2 className="text-2xl font-bold text-slate-900 mb-3 tracking-tight">Admin</h2>
-                        <p className="text-slate-500 text-base mb-8 leading-relaxed font-medium">Manage inventory, orders, customers, and view analytics</p>
-                        <div className="text-[#388e3c] font-bold text-lg flex items-center justify-center gap-2 group-hover:gap-3 transition-all">
-                            Access Dashboard <span className="text-2xl">→</span>
-                        </div>
-                    </Link>
+                                {/* Description */}
+                                <p className="text-gray-600 text-sm mb-8 flex-1">
+                                    {role.description}
+                                </p>
 
-                    {/* Delivery Portal */}
-                    <Link
-                        to="/auth/delivery"
-                        className="group bg-white shadow-soft hover:shadow-xl hover:-translate-y-2 transition-all p-8 text-center rounded-3xl border border-slate-100/50"
-                    >
-                        <div className="w-24 h-24 bg-orange-50 group-hover:bg-[#fb641b] transition-colors rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-sm">
-                            <Truck className="text-[#fb641b] group-hover:text-white transition-colors" size={40} />
-                        </div>
-                        <h2 className="text-2xl font-bold text-slate-900 mb-3 tracking-tight">Delivery</h2>
-                        <p className="text-slate-500 text-base mb-8 leading-relaxed font-medium">View assigned routes, manage deliveries, and track earnings</p>
-                        <div className="text-[#fb641b] font-bold text-lg flex items-center justify-center gap-2 group-hover:gap-3 transition-all">
-                            Fleet Access <span className="text-2xl">→</span>
-                        </div>
-                    </Link>
-
+                                {/* Link Visual Indicator */}
+                                <span
+                                    className={`font-semibold ${role.buttonColor} transition-colors flex items-center gap-2`}
+                                >
+                                    {role.linkText}
+                                    <span className="group-hover:translate-x-1 transition-transform">→</span>
+                                </span>
+                            </Link>
+                        );
+                    })}
                 </div>
 
-                {/* Footer */}
-                <div className="text-center mt-14">
-                    <Link to="/" className="text-gray-500 hover:text-[#2874f0] text-base transition-colors">
-                        ← Back to Store
+                {/* Back to Store */}
+                <div className="text-center">
+                    <Link
+                        to="/"
+                        className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 font-medium transition-colors"
+                    >
+                        <ArrowLeft className="w-4 h-4" />
+                        Back to Store
                     </Link>
                 </div>
             </div>

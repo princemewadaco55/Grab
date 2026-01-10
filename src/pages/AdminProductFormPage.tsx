@@ -2,9 +2,10 @@ import AdminLayout from '../components/AdminLayout';
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../supabase';
-import { Save, ArrowLeft, Upload, X } from 'lucide-react';
+import { Save, ArrowLeft, Upload, X, Loader2, ImagePlus } from 'lucide-react';
 import { useToast } from '../hooks/useToast';
 import ToastContainer from '../components/Toast';
+import { motion } from 'framer-motion';
 
 export default function AdminProductFormPage() {
     const { id } = useParams<{ id: string }>();
@@ -144,195 +145,255 @@ export default function AdminProductFormPage() {
 
     return (
         <AdminLayout>
-            <div className="max-w-4xl">
-                <button
-                    onClick={() => navigate('/admin/products')}
-                    className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 font-bold"
-                >
-                    <ArrowLeft size={20} />
-                    Back to Products
-                </button>
-
-                <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
-                    <h1 className="text-3xl font-black text-gray-900 mb-6">
-                        {isEdit ? 'Edit Product' : 'Add New Product'}
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4 }}
+                className="max-w-5xl mx-auto"
+            >
+                {/* Header */}
+                <div className="flex items-center justify-between mb-8">
+                    <button
+                        onClick={() => navigate('/admin/products')}
+                        className="flex items-center gap-2 text-slate-500 hover:text-slate-900 font-bold transition-colors group"
+                    >
+                        <div className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center group-hover:border-primary-500 group-hover:text-primary-600 transition-all">
+                            <ArrowLeft size={16} />
+                        </div>
+                        Back to Products
+                    </button>
+                    <h1 className="text-3xl font-black text-slate-900 tracking-tight">
+                        {isEdit ? 'Edit Product' : 'New Product'}
                     </h1>
+                </div>
 
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Product Name *</label>
-                            <input
-                                type="text"
-                                name="name"
-                                value={form.name}
-                                onChange={updateField}
-                                required
-                                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary-600 focus:ring-4 focus:ring-primary-100 outline-none"
-                            />
-                        </div>
+                <form onSubmit={handleSubmit} className="grid lg:grid-cols-3 gap-8">
+                    {/* Main Info */}
+                    <div className="lg:col-span-2 space-y-6">
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.1 }}
+                            className="bg-white/60 backdrop-blur-xl rounded-3xl p-8 border border-white/40 shadow-sm relative overflow-hidden"
+                        >
+                            <div className="relative z-10 space-y-6">
+                                <h3 className="text-xl font-bold text-slate-900 mb-6">Basic Information</h3>
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Product Name</label>
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        value={form.name}
+                                        onChange={updateField}
+                                        required
+                                        placeholder="e.g. Wireless Noise-Cancelling Headphones"
+                                        className="w-full px-5 py-4 bg-white/50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all font-bold text-slate-900 placeholder:text-slate-300 placeholder:font-normal"
+                                    />
+                                </div>
 
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Description</label>
-                            <textarea
-                                name="description"
-                                value={form.description}
-                                onChange={updateField}
-                                rows={4}
-                                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary-600 focus:ring-4 focus:ring-primary-100 outline-none"
-                            />
-                        </div>
-
-                        <div className="grid md:grid-cols-2 gap-6">
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">Price (₹) *</label>
-                                <input
-                                    type="number"
-                                    name="price"
-                                    value={form.price}
-                                    onChange={updateField}
-                                    required
-                                    min="0"
-                                    step="0.01"
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary-600 focus:ring-4 focus:ring-primary-100 outline-none"
-                                />
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Description</label>
+                                    <textarea
+                                        name="description"
+                                        value={form.description}
+                                        onChange={updateField}
+                                        rows={6}
+                                        placeholder="Detailed description of the product..."
+                                        className="w-full px-5 py-4 bg-white/50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all text-slate-700 placeholder:text-slate-300 resize-none"
+                                    />
+                                </div>
                             </div>
+                        </motion.div>
 
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">Category</label>
-                                <select
-                                    name="category"
-                                    value={form.category}
-                                    onChange={updateField}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary-600 focus:ring-4 focus:ring- primary-100 outline-none"
-                                >
-                                    <option value="">Select Category</option>
-                                    <option value="Electronics">Electronics</option>
-                                    <option value="Fashion">Fashion</option>
-                                    <option value="Groceries">Groceries</option>
-                                    <option value="Home & Living">Home & Living</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Product Image</label>
-                            <div className="flex items-start gap-4">
-                                {form.image && (
-                                    <div className="relative w-24 h-24 rounded-xl overflow-hidden border border-gray-200 group">
-                                        <img src={form.image} alt="Preview" className="w-full h-full object-cover" />
-                                        <button
-                                            type="button"
-                                            onClick={() => setForm({ ...form, image: '' })}
-                                            className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                                        >
-                                            <X size={12} />
-                                        </button>
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.2 }}
+                            className="bg-white/60 backdrop-blur-xl rounded-3xl p-8 border border-white/40 shadow-sm relative overflow-hidden"
+                        >
+                            <div className="relative z-10 space-y-6">
+                                <h3 className="text-xl font-bold text-slate-900 mb-6">Pricing & Inventory</h3>
+                                <div className="grid md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Base Price (₹)</label>
+                                        <div className="relative">
+                                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>
+                                            <input
+                                                type="number"
+                                                name="price"
+                                                value={form.price}
+                                                onChange={updateField}
+                                                required
+                                                min="0"
+                                                step="0.01"
+                                                className="w-full pl-8 pr-4 py-3 bg-white/50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none font-bold text-slate-900"
+                                            />
+                                        </div>
                                     </div>
-                                )}
-                                <div className="flex-1">
-                                    <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-gray-300 border-dashed rounded-xl cursor-pointer hover:bg-gray-50 transition-colors">
-                                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Discount (%)</label>
+                                        <input
+                                            type="number"
+                                            name="discount"
+                                            value={form.discount}
+                                            onChange={updateField}
+                                            min="0"
+                                            max="100"
+                                            className="w-full px-4 py-3 bg-white/50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none font-bold text-slate-900"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                    <div className="flex items-center h-5">
+                                        <input
+                                            id="inStock"
+                                            type="checkbox"
+                                            name="inStock"
+                                            checked={form.inStock}
+                                            onChange={updateField}
+                                            className="w-5 h-5 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
+                                        />
+                                    </div>
+                                    <label htmlFor="inStock" className="flex flex-col cursor-pointer">
+                                        <span className="text-sm font-bold text-slate-900">In Stock</span>
+                                        <span className="text-xs text-slate-500">Available for purchase immediately</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </motion.div>
+                    </div>
+
+                    {/* Sidebar */}
+                    <div className="space-y-6">
+                        <motion.div
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.3 }}
+                            className="bg-white/60 backdrop-blur-xl rounded-3xl p-6 border border-white/40 shadow-sm"
+                        >
+                            <h3 className="text-lg font-bold text-slate-900 mb-4">Product Image</h3>
+                            <div className="space-y-4">
+                                <div className="aspect-square rounded-2xl bg-slate-100 overflow-hidden relative group border-2 border-dashed border-slate-200 hover:border-primary-500 transition-colors">
+                                    {form.image ? (
+                                        <>
+                                            <img src={form.image} alt="Preview" className="w-full h-full object-cover" />
+                                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setForm({ ...form, image: '' })}
+                                                    className="p-2 bg-white rounded-full text-rose-500 hover:scale-110 transition-transform shadow-lg"
+                                                >
+                                                    <X size={20} />
+                                                </button>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <label className="flex flex-col items-center justify-center w-full h-full cursor-pointer">
                                             {uploading ? (
-                                                <div className="animate-spin w-6 h-6 border-2 border-primary-500 border-t-transparent rounded-full" />
+                                                <Loader2 className="w-8 h-8 text-primary-500 animate-spin" />
                                             ) : (
                                                 <>
-                                                    <Upload className="w-6 h-6 text-gray-400 mb-2" />
-                                                    <p className="text-sm text-gray-500"><span className="font-semibold">Click to upload</span> or drag and drop</p>
+                                                    <ImagePlus className="w-8 h-8 text-slate-400 mb-2 group-hover:text-primary-500 transition-colors" />
+                                                    <p className="text-sm font-bold text-slate-500 group-hover:text-primary-600">Upload Image</p>
                                                 </>
                                             )}
-                                        </div>
-                                        <input
-                                            type="file"
-                                            className="hidden"
-                                            accept="image/*"
-                                            onChange={handleImageUpload}
-                                            disabled={uploading}
-                                        />
-                                    </label>
+                                            <input
+                                                type="file"
+                                                className="hidden"
+                                                accept="image/*"
+                                                onChange={handleImageUpload}
+                                                disabled={uploading}
+                                            />
+                                        </label>
+                                    )}
+                                </div>
+                                <div className="relative">
                                     <input
                                         type="url"
                                         name="image"
                                         value={form.image}
                                         onChange={updateField}
-                                        placeholder="Or enter image URL"
-                                        className="w-full mt-2 px-3 py-2 text-sm rounded-lg border border-gray-200 outline-none focus:border-primary-500"
+                                        placeholder="Or paste image URL"
+                                        className="w-full pl-3 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:border-primary-500 outline-none"
                                     />
                                 </div>
                             </div>
-                        </div>
+                        </motion.div>
 
-                        <div className="grid md:grid-cols-3 gap-6">
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">Discount (%)</label>
-                                <input
-                                    type="number"
-                                    name="discount"
-                                    value={form.discount}
-                                    onChange={updateField}
-                                    min="0"
-                                    max="100"
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary-600 focus:ring-4 focus:ring-primary-100 outline-none"
-                                />
+                        <motion.div
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.4 }}
+                            className="bg-white/60 backdrop-blur-xl rounded-3xl p-6 border border-white/40 shadow-sm"
+                        >
+                            <h3 className="text-lg font-bold text-slate-900 mb-4">Metadata</h3>
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Category</label>
+                                    <select
+                                        name="category"
+                                        value={form.category}
+                                        onChange={updateField}
+                                        className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:border-primary-500 outline-none font-medium text-slate-700 cursor-pointer hover:bg-slate-50 transition-colors"
+                                    >
+                                        <option value="">Select Category</option>
+                                        <option value="Electronics">Electronics</option>
+                                        <option value="Fashion">Fashion</option>
+                                        <option value="Groceries">Groceries</option>
+                                        <option value="Home & Living">Home & Living</option>
+                                    </select>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Rating</label>
+                                        <input
+                                            type="number"
+                                            name="rating"
+                                            value={form.rating}
+                                            onChange={updateField}
+                                            min="0"
+                                            max="5"
+                                            step="0.1"
+                                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg font-bold text-slate-900"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Reviews</label>
+                                        <input
+                                            type="number"
+                                            name="reviews"
+                                            value={form.reviews}
+                                            onChange={updateField}
+                                            min="0"
+                                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg font-bold text-slate-900"
+                                        />
+                                    </div>
+                                </div>
                             </div>
+                        </motion.div>
 
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">Rating</label>
-                                <input
-                                    type="number"
-                                    name="rating"
-                                    value={form.rating}
-                                    onChange={updateField}
-                                    min="0"
-                                    max="5"
-                                    step="0.1"
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary-600 focus:ring-4 focus:ring-primary-100 outline-none"
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">Reviews Count</label>
-                                <input
-                                    type="number"
-                                    name="reviews"
-                                    value={form.reviews}
-                                    onChange={updateField}
-                                    min="0"
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary-600 focus:ring-4 focus:ring-primary-100 outline-none"
-                                />
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-3">
-                            <input
-                                type="checkbox"
-                                name="inStock"
-                                checked={form.inStock}
-                                onChange={updateField}
-                                className="w-5 h-5 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
-                            />
-                            <label className="text-sm font-bold text-gray-700">In Stock</label>
-                        </div>
-
-                        <div className="flex gap-4 pt-4">
-                            <button
-                                type="button"
-                                onClick={() => navigate('/admin/products')}
-                                className="flex-1 px-6 py-3 rounded-xl border border-gray-300 text-gray-700 font-bold hover:bg-gray-50 transition-colors"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                type="submit"
-                                disabled={loading}
-                                className="flex-1 px-6 py-3 rounded-xl bg-primary-600 text-white font-bold hover:bg-primary-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-                            >
-                                <Save size={20} />
-                                {loading ? 'Saving...' : (isEdit ? 'Update Product' : 'Create Product')}
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+                        <motion.button
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.5 }}
+                            type="submit"
+                            disabled={loading}
+                            className="w-full py-4 bg-primary-600 hover:bg-primary-700 text-white rounded-2xl font-black text-lg shadow-lg shadow-primary-500/30 hover:shadow-primary-500/40 hover:-translate-y-1 transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:pointer-events-none"
+                        >
+                            {loading ? (
+                                <Loader2 className="w-6 h-6 animate-spin" />
+                            ) : (
+                                <>
+                                    <Save className="w-6 h-6" />
+                                    {isEdit ? 'Save Changes' : 'Create Product'}
+                                </>
+                            )}
+                        </motion.button>
+                    </div>
+                </form>
+            </motion.div>
             <ToastContainer toasts={toasts} onRemove={removeToast} />
         </AdminLayout>
     );

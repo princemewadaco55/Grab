@@ -4,6 +4,7 @@ import { ChevronRight, ArrowUpDown } from 'lucide-react';
 import { supabase } from '../supabase';
 import type { Product } from '../types';
 import { useCart } from '../hooks/useCart';
+import { useCartAnimation } from '../context/CartAnimationContext';
 import { useToast } from '../hooks/useToast';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -19,6 +20,7 @@ export default function CategoryPage() {
     const [sortBy, setSortBy] = useState('relevance');
 
     const { addToCart, itemCount } = useCart();
+    const { flyToCart } = useCartAnimation();
     const { toasts, addToast, removeToast } = useToast();
 
     const categoryName = categorySlug
@@ -31,7 +33,19 @@ export default function CategoryPage() {
 
     const loadData = async () => {
         setLoading(true);
-        const { data } = await supabase.from('products').select('*');
+
+        const query = supabase.from('products').select('*');
+
+        // Filter by category if strictly specified (and not 'all')
+        if (categorySlug && categorySlug.toLowerCase() !== 'all') {
+            // Use ilike for case-insensitive matching (e.g. 'Electronics' matches 'electronics')
+            // Important: This assumes the URL slug matches the category name logic.
+            // URL slug: 'electronics' -> Database: 'Electronics'
+            query.ilike('category', categorySlug);
+        }
+
+        const { data } = await query;
+
         if (data) {
             setProducts(data.map(p => ({
                 ...p,
@@ -65,10 +79,19 @@ export default function CategoryPage() {
         }
     };
 
-    const handleAddToCart = (product: Product) => {
+    const handleAddToCart = (e: React.MouseEvent, product: Product) => {
+        // Trigger Fly Animation
+        const target = e.currentTarget as HTMLElement;
+        const card = target.closest('.group');
+        const img = card?.querySelector('img');
+
+        if (img) {
+            const rect = img.getBoundingClientRect();
+            flyToCart(rect, product.image);
+        }
+
         addToCart(product);
         addToast('Added to cart!', 'success');
-        navigate('/cart');
     };
 
     const sortedProducts = [...products].sort((a, b) => {

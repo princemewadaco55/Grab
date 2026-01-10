@@ -48,91 +48,133 @@ export default function DeliveryLoginPage() {
     };
 
     return (
-        <div className="min-h-screen bg-[#fffbf8] flex items-center justify-center p-6 relative overflow-hidden">
-            {/* Animated Background */}
-            <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-                <div className="absolute top-[-10%] left-[-5%] w-[40%] h-[40%] bg-orange-100/60 rounded-full blur-3xl animate-pulse" />
-                <div className="absolute bottom-[-10%] right-[-5%] w-[40%] h-[40%] bg-amber-100/60 rounded-full blur-3xl animate-pulse" />
-            </div>
+        <div className="min-h-screen flex bg-white font-sans">
+            {/* LEFT SIDE - BRANDING */}
+            <div className="hidden lg:flex w-[45%] bg-gradient-to-br from-[#431407] via-[#7c2d12] to-[#9a3412] relative overflow-hidden flex-col justify-center px-16 text-white text-center sm:text-left">
+                {/* Abstract Shapes */}
+                <div className="absolute top-[-20%] left-[-20%] w-[80%] h-[80%] bg-orange-600/20 rounded-full blur-[120px]" />
+                <div className="absolute bottom-[-20%] right-[-20%] w-[80%] h-[80%] bg-red-500/20 rounded-full blur-[120px]" />
 
-            <div className="w-full max-w-md bg-white/80 backdrop-blur-xl shadow-[0_20px_40px_-15px_rgba(251,100,27,0.1)] rounded-3xl p-8 sm:p-10 border border-orange-100/50 relative z-10">
-                {/* Header */}
-                <div className="mb-10 text-center">
-                    <Link to="/login" className="inline-flex items-center gap-2 text-slate-400 hover:text-[#fb641b] mb-8 transition-colors text-sm font-medium">
-                        <ArrowLeft size={16} /> Back to Portal
-                    </Link>
-
-                    <div className="w-16 h-16 bg-orange-50 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm">
-                        <Truck className="text-[#fb641b]" size={32} />
-                    </div>
-
-                    <h1 className="text-3xl font-bold text-slate-900 mb-2 tracking-tight">
-                        {isLogin ? 'Delivery Partner' : 'Join the Fleet'}
-                    </h1>
-                    <p className="text-slate-500 text-base">
-                        {isLogin
-                            ? 'Login to view routes and earnings'
-                            : 'Sign up to start delivering today'}
-                    </p>
-                </div>
-
-                <form onSubmit={handleAuth} className="space-y-5">
-                    <div className="space-y-1.5">
-                        <label className="text-sm font-semibold text-slate-700 ml-1">Driver Email</label>
-                        <div className="relative group">
-                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#fb641b] transition-colors">
-                                <Mail size={20} />
-                            </div>
-                            <input
-                                type="email"
-                                required
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                className="w-full pl-12 pr-4 h-12 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all font-medium text-slate-900 placeholder:text-slate-400"
-                                placeholder="driver@email.com"
-                            />
+                {/* Content Container */}
+                <div className="relative z-10 max-w-md">
+                    <div className="flex items-center gap-3 mb-10 text-3xl font-black tracking-tighter">
+                        <div className="bg-white/10 p-2.5 rounded-xl backdrop-blur-md border border-white/10">
+                            <Truck className="w-8 h-8 text-orange-400" />
                         </div>
+                        <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-orange-200">
+                            GRAB FLEET
+                        </span>
                     </div>
 
-                    <div className="space-y-1.5">
-                        <label className="text-sm font-semibold text-slate-700 ml-1">Password</label>
-                        <div className="relative group">
-                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#fb641b] transition-colors">
-                                <Lock size={20} />
-                            </div>
-                            <input
-                                type="password"
-                                required
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                className="w-full pl-12 pr-4 h-12 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all font-medium text-slate-900 placeholder:text-slate-400"
-                                placeholder="••••••••"
-                                minLength={6}
-                            />
-                        </div>
-                    </div>
-
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full h-12 bg-[#fb641b] hover:bg-[#f85506] text-white font-bold rounded-xl shadow-lg shadow-orange-500/30 hover:shadow-orange-500/40 hover:-translate-y-0.5 transition-all active:translate-y-0 disabled:opacity-70 flex items-center justify-center gap-2 group mt-2"
-                    >
-                        {loading ? 'Connecting...' : (
+                    <h1 className="text-5xl md:text-6xl font-bold mb-8 leading-[1.1] tracking-tight">
+                        {isLogin ? (
                             <>
-                                {isLogin ? 'Start Route' : 'Register'}
-                                <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+                                Hit the <br />
+                                <span className="text-orange-400">Road.</span>
+                            </>
+                        ) : (
+                            <>
+                                Drive & <br />
+                                <span className="text-orange-400">Earn.</span>
                             </>
                         )}
-                    </button>
-                </form>
+                    </h1>
 
-                <div className="mt-8 pt-8 border-t border-slate-100 text-center">
-                    <button
-                        onClick={() => setIsLogin(!isLogin)}
-                        className="text-[#fb641b] font-bold hover:text-[#e45b18] hover:underline transition-colors focus:outline-none"
-                    >
-                        {isLogin ? 'New Driver? Sign Up' : 'Back to Login'}
-                    </button>
+                    <p className="text-orange-100/80 text-lg leading-relaxed mb-12">
+                        {isLogin
+                            ? 'Access upcoming shifts, route optimization, and payment history.'
+                            : 'Join the logistics network. Flexible hours, competitive rates, and instant payouts.'}
+                    </p>
+                </div>
+            </div>
+
+            {/* RIGHT SIDE - FORM */}
+            <div className="w-full lg:w-[55%] flex flex-col justify-center items-center p-8 sm:p-16 relative bg-white">
+
+                {/* Mobile Back Link */}
+                <div className="absolute top-8 left-8 sm:left-12">
+                    <Link to="/login" className="flex items-center gap-2 text-slate-500 hover:text-slate-800 transition-colors font-semibold text-sm group">
+                        <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
+                        <span>Back</span>
+                    </Link>
+                </div>
+
+                <div className="w-full max-w-md space-y-10">
+                    {/* Header Group */}
+                    <div className="text-center lg:text-left space-y-2">
+                        <div className="inline-flex lg:hidden w-14 h-14 bg-orange-600 rounded-xl items-center justify-center mb-6 shadow-lg shadow-orange-600/30">
+                            <Truck className="text-white" size={28} />
+                        </div>
+                        <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                            {isLogin ? 'Driver Login' : 'Join Fleet'}
+                        </h2>
+                        <p className="text-slate-500 text-lg">
+                            {isLogin ? 'Sign in to start your shift.' : 'Become a partner today.'}
+                        </p>
+                    </div>
+
+                    <form onSubmit={handleAuth} className="space-y-6">
+                        {/* Email Input */}
+                        <div className="space-y-2">
+                            <label className="text-sm font-bold text-slate-700 ml-1">Driver Email</label>
+                            <div className="relative group">
+                                <input
+                                    type="email"
+                                    required
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    className="w-full pl-12 pr-4 h-14 bg-white border-2 border-slate-100 rounded-2xl focus:border-orange-600 focus:ring-0 outline-none transition-all font-medium text-slate-900 placeholder:text-slate-400 hover:border-slate-300"
+                                    placeholder="driver@grab.com"
+                                />
+                                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-600 transition-colors">
+                                    <Mail size={22} />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Password Input */}
+                        <div className="space-y-2">
+                            <label className="text-sm font-bold text-slate-700 ml-1">Password</label>
+                            <div className="relative group">
+                                <input
+                                    type="password"
+                                    required
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    className="w-full pl-12 pr-4 h-14 bg-white border-2 border-slate-100 rounded-2xl focus:border-orange-600 focus:ring-0 outline-none transition-all font-medium text-slate-900 placeholder:text-slate-400 hover:border-slate-300"
+                                    placeholder="••••••••"
+                                    minLength={6}
+                                />
+                                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-600 transition-colors">
+                                    <Lock size={22} />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Submit Button */}
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="w-full h-14 bg-orange-600 hover:bg-orange-700 text-white font-bold text-lg rounded-2xl shadow-xl shadow-orange-600/20 hover:shadow-orange-600/40 hover:-translate-y-1 transition-all active:translate-y-0 disabled:opacity-70 flex items-center justify-center gap-3"
+                        >
+                            {loading ? 'Connecting...' : (
+                                <>
+                                    {isLogin ? 'Start Route' : 'Register Now'}
+                                    <ArrowRight size={22} />
+                                </>
+                            )}
+                        </button>
+                    </form>
+
+                    {/* Footer */}
+                    <div className="text-center pt-2">
+                        <button
+                            onClick={() => setIsLogin(!isLogin)}
+                            className="text-orange-600 font-bold hover:underline focus:outline-none"
+                        >
+                            {isLogin ? 'Apply for Driver Position' : 'Back to Login'}
+                        </button>
+                    </div>
                 </div>
             </div>
 

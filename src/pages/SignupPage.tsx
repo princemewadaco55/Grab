@@ -1,142 +1,201 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Mail, Lock, User, Eye, EyeOff, ArrowRight } from 'lucide-react';
-import { supabase } from '../supabase';
 import { useToast } from '../hooks/useToast';
-import ToastContainer from '../components/Toast';
 
 export default function SignupPage() {
-    const [name, setName] = useState('');
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+    const [formData, setFormData] = useState({
+        name: '',
+        email: '',
+        password: '',
+        confirmPassword: '',
+    });
     const [showPassword, setShowPassword] = useState(false);
-    const [loading, setLoading] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
-    const { toasts, addToast, removeToast } = useToast();
+    const { addToast } = useToast();
 
-    useEffect(() => {
-        checkAuth();
-    }, []);
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
 
-    const checkAuth = async () => {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) navigate('/dashboard');
+        if (formData.password !== formData.confirmPassword) {
+            addToast('Passwords do not match', 'error');
+            return;
+        }
+
+        setIsLoading(true);
+
+        // Simulated registration
+        setTimeout(() => {
+            addToast('Account created successfully!', 'success');
+            setIsLoading(false);
+            navigate('/login');
+        }, 1500);
     };
 
-    const handleSignup = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setLoading(true);
-        const { error } = await supabase.auth.signUp({
-            email,
-            password,
-            options: { data: { full_name: name } }
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value,
         });
-        if (error) {
-            addToast(error.message, 'error');
-        } else {
-            addToast('Account created successfully!', 'success');
-            setTimeout(() => navigate('/dashboard'), 500);
-        }
-        setLoading(false);
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 flex">
-            {/* Left - Gradient */}
-            <div className="hidden lg:flex flex-1 bg-gradient-to-br from-primary-500 via-primary-600 to-accent-500 items-center justify-center p-12">
-                <div className="text-center text-white">
-                    <h2 className="text-4xl font-bold mb-4">Join Grab Today</h2>
-                    <p className="text-white/80 text-lg max-w-sm">Get exclusive deals and start shopping in minutes</p>
-                </div>
-            </div>
-
-            {/* Right - Form */}
-            <div className="flex-1 flex items-center justify-center p-8">
-                <div className="w-full max-w-md">
-                    <Link to="/" className="inline-flex items-center gap-2 mb-8">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-accent-400 flex items-center justify-center shadow-teal">
-                            <span className="text-white font-bold text-xl">G</span>
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center py-12 px-4">
+            <div className="max-w-md w-full">
+                {/* Logo & Title */}
+                <div className="text-center mb-8">
+                    <Link to="/" className="inline-block mb-4">
+                        <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg mx-auto">
+                            <span className="text-white font-black text-3xl">G</span>
                         </div>
-                        <span className="font-bold text-xl text-slate-800">Grab</span>
                     </Link>
+                    <h1 className="text-3xl font-black text-gray-900 mb-2">Create Account</h1>
+                    <p className="text-gray-600">Join GRAB and start shopping today!</p>
+                </div>
 
-                    <h1 className="text-3xl font-bold text-slate-900 mb-2">Create account</h1>
-                    <p className="text-slate-500 mb-8">Start your shopping journey today</p>
-
-                    <form onSubmit={handleSignup} className="space-y-5">
+                {/* Registration Form */}
+                <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                        {/* Name Field */}
                         <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-2">Full Name</label>
+                            <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                Full Name
+                            </label>
                             <div className="relative">
-                                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                                 <input
                                     type="text"
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    placeholder="John Doe"
+                                    name="name"
+                                    value={formData.name}
+                                    onChange={handleChange}
+                                    placeholder="Enter your full name"
                                     required
-                                    className="input pl-12"
+                                    className="w-full h-12 pl-12 pr-4 bg-gray-50 border-2 border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:bg-white transition-all"
                                 />
                             </div>
                         </div>
 
+                        {/* Email Field */}
                         <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-2">Email</label>
+                            <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                Email Address
+                            </label>
                             <div className="relative">
-                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                                 <input
                                     type="email"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    placeholder="you@example.com"
+                                    name="email"
+                                    value={formData.email}
+                                    onChange={handleChange}
+                                    placeholder="Enter your email"
                                     required
-                                    className="input pl-12"
+                                    className="w-full h-12 pl-12 pr-4 bg-gray-50 border-2 border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:bg-white transition-all"
                                 />
                             </div>
                         </div>
 
+                        {/* Password Field */}
                         <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-2">Password</label>
+                            <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                Password
+                            </label>
                             <div className="relative">
-                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                                 <input
                                     type={showPassword ? 'text' : 'password'}
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    placeholder="••••••••"
+                                    name="password"
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    placeholder="Create a password"
                                     required
-                                    minLength={6}
-                                    className="input pl-12 pr-12"
+                                    className="w-full h-12 pl-12 pr-12 bg-gray-50 border-2 border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:bg-white transition-all"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                                 >
                                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                                 </button>
                             </div>
                         </div>
 
+                        {/* Confirm Password Field */}
+                        <div>
+                            <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                Confirm Password
+                            </label>
+                            <div className="relative">
+                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                                <input
+                                    type={showConfirmPassword ? 'text' : 'password'}
+                                    name="confirmPassword"
+                                    value={formData.confirmPassword}
+                                    onChange={handleChange}
+                                    placeholder="Confirm your password"
+                                    required
+                                    className="w-full h-12 pl-12 pr-12 bg-gray-50 border-2 border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:bg-white transition-all"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                >
+                                    {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Submit Button */}
                         <button
                             type="submit"
-                            disabled={loading}
-                            className="w-full btn btn-primary py-3.5 text-base"
+                            disabled={isLoading}
+                            className="w-full h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold rounded-lg transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                         >
-                            {loading ? 'Creating...' : 'Create Account'}
-                            {!loading && <ArrowRight className="w-5 h-5" />}
+                            {isLoading ? (
+                                <span>Creating Account...</span>
+                            ) : (
+                                <>
+                                    <span>Create Account</span>
+                                    <ArrowRight className="w-5 h-5" />
+                                </>
+                            )}
                         </button>
                     </form>
 
-                    <p className="mt-8 text-center text-slate-500">
-                        Already have an account?{' '}
-                        <Link to="/login" className="text-primary-600 font-semibold hover:underline">
-                            Sign in
-                        </Link>
-                    </p>
-                </div>
-            </div>
+                    {/* Divider */}
+                    <div className="relative my-6">
+                        <div className="absolute inset-0 flex items-center">
+                            <div className="w-full border-t border-gray-200"></div>
+                        </div>
+                        <div className="relative flex justify-center text-sm">
+                            <span className="px-4 bg-white text-gray-500 font-medium">Already have an account?</span>
+                        </div>
+                    </div>
 
-            <ToastContainer toasts={toasts} onRemove={removeToast} />
+                    {/* Login Link */}
+                    <Link
+                        to="/auth/customer"
+                        className="block w-full h-12 bg-gray-100 hover:bg-gray-200 text-gray-900 font-semibold rounded-lg transition-colors flex items-center justify-center"
+                    >
+                        Sign In
+                    </Link>
+                </div>
+
+                {/* Terms */}
+                <p className="text-center text-xs text-gray-500 mt-6">
+                    By creating an account, you agree to our{' '}
+                    <Link to="/terms" className="text-blue-600 hover:underline">
+                        Terms of Service
+                    </Link>{' '}
+                    and{' '}
+                    <Link to="/privacy" className="text-blue-600 hover:underline">
+                        Privacy Policy
+                    </Link>
+                </p>
+            </div>
         </div>
     );
 }

@@ -1,70 +1,54 @@
 import { Link } from 'react-router-dom';
-import { Facebook, Twitter, Instagram, Youtube, Mail, Phone, MapPin } from 'lucide-react';
+import { Facebook, Twitter, Instagram, Youtube, Mail, Phone } from 'lucide-react';
 
 export default function Footer() {
     const links = {
         shop: [
-            { name: 'All Products', path: '/category/all' },
             { name: 'New Arrivals', path: '/category/new' },
             { name: 'Best Sellers', path: '/category/popular' },
-            { name: 'Deals', path: '/search?q=deals' },
+            { name: 'Deals & Discounts', path: '/search?q=deals' },
+            { name: 'Electronics', path: '/category/electronics' },
+            { name: 'Fashion', path: '/category/fashion' },
         ],
         support: [
             { name: 'Help Center', path: '/help' },
-            { name: 'Track Order', path: '/orders' },
-            { name: 'Shipping Info', path: '/shipping' },
-            { name: 'Returns', path: '/returns' },
+            { name: 'Order Status', path: '/orders' },
+            { name: 'Returns & Warranty', path: '/returns' },
+            { name: 'Contact Us', path: '/contact' },
+            { name: 'Feedback', path: '/feedback' },
         ],
-        company: [
-            { name: 'About Us', path: '/about' },
-            { name: 'Careers', path: '/careers' },
-            { name: 'Contact', path: '/contact' },
-            { name: 'Blog', path: '/blog' },
+        legal: [
+            { name: 'Privacy Policy', path: '/privacy' },
+            { name: 'Terms of Service', path: '/terms' },
+            { name: 'Cookie Policy', path: '/cookies' },
         ],
     };
 
     return (
-        <footer className="bg-gray-900 text-white mt-auto">
-            {/* Main Footer */}
-            <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-16 sm:py-20 lg:py-24">
-                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-16">
+        <footer className="bg-slate-950 text-white mt-auto border-t border-slate-900">
+            {/* Main Footer Content */}
+            <div className="max-w-7xl mx-auto px-6 py-12 lg:py-16">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 lg:gap-8">
                     {/* Brand Column */}
-                    <div className="col-span-2 sm:col-span-2 lg:col-span-2">
-                        <Link to="/" className="inline-flex items-center gap-2.5 mb-4">
-                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center shadow-lg">
-                                <span className="text-white font-extrabold text-lg sm:text-xl">G</span>
+                    <div className="space-y-6">
+                        <Link to="/" className="flex items-center gap-2 group">
+                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-900/20 group-hover:scale-105 transition-transform">
+                                <span className="text-white font-black text-xl">G</span>
                             </div>
-                            <span className="font-extrabold text-xl sm:text-2xl tracking-tight">Grab</span>
+                            <span className="font-black text-2xl tracking-tighter text-white">Grab</span>
                         </Link>
-                        <p className="text-gray-400 text-sm leading-relaxed mb-5 max-w-xs">
-                            Your ultimate destination for quality products at unbeatable prices.
+                        <p className="text-slate-400 text-sm leading-relaxed max-w-xs">
+                            Your ultimate destination for premium products at unbeatable prices. Experience the future of shopping today.
                         </p>
 
-                        {/* Contact Info */}
-                        <div className="space-y-2 mb-5 text-sm">
-                            <a href="mailto:support@grab.com" className="flex items-center gap-2.5 text-gray-400 hover:text-white transition-colors">
-                                <Mail className="w-4 h-4 text-primary-400 flex-shrink-0" />
-                                <span>support@grab.com</span>
-                            </a>
-                            <a href="tel:+911800123456" className="flex items-center gap-2.5 text-gray-400 hover:text-white transition-colors">
-                                <Phone className="w-4 h-4 text-primary-400 flex-shrink-0" />
-                                <span>1800-123-4567</span>
-                            </a>
-                            <div className="flex items-center gap-2.5 text-gray-400">
-                                <MapPin className="w-4 h-4 text-primary-400 flex-shrink-0" />
-                                <span>Mumbai, India</span>
-                            </div>
-                        </div>
-
-                        {/* Social Links */}
-                        <div className="flex gap-2">
+                        <div className="flex gap-4 pt-2">
                             {[Facebook, Twitter, Instagram, Youtube].map((Icon, i) => (
                                 <a
                                     key={i}
                                     href="#"
-                                    className="w-8 h-8 bg-gray-800 hover:bg-primary-600 rounded-lg flex items-center justify-center transition-colors"
+                                    className="w-10 h-10 rounded-lg bg-slate-900 flex items-center justify-center text-slate-400 hover:bg-blue-600 hover:text-white transition-all duration-300 hover:-translate-y-1"
                                 >
-                                    <Icon className="w-4 h-4" />
+                                    <Icon size={18} />
                                 </a>
                             ))}
                         </div>
@@ -72,11 +56,12 @@ export default function Footer() {
 
                     {/* Shop Links */}
                     <div>
-                        <h4 className="font-semibold text-sm sm:text-base mb-3 sm:mb-4">Shop</h4>
-                        <ul className="space-y-2">
+                        <h4 className="font-bold text-white mb-6">Shop Highlights</h4>
+                        <ul className="space-y-3">
                             {links.shop.map((link) => (
                                 <li key={link.name}>
-                                    <Link to={link.path} className="text-gray-400 hover:text-primary-400 transition-colors text-sm">
+                                    <Link to={link.path} className="text-slate-400 hover:text-blue-400 text-sm font-medium transition-colors flex items-center gap-1 group">
+                                        <span className="w-0 group-hover:w-2 h-0.5 bg-blue-500 transition-all duration-300"></span>
                                         {link.name}
                                     </Link>
                                 </li>
@@ -86,46 +71,46 @@ export default function Footer() {
 
                     {/* Support Links */}
                     <div>
-                        <h4 className="font-semibold text-sm sm:text-base mb-3 sm:mb-4">Support</h4>
-                        <ul className="space-y-2">
+                        <h4 className="font-bold text-white mb-6">Customer Care</h4>
+                        <ul className="space-y-3">
                             {links.support.map((link) => (
                                 <li key={link.name}>
-                                    <Link to={link.path} className="text-gray-400 hover:text-primary-400 transition-colors text-sm">
+                                    <Link to={link.path} className="text-slate-400 hover:text-blue-400 text-sm font-medium transition-colors">
                                         {link.name}
                                     </Link>
                                 </li>
                             ))}
                         </ul>
-                    </div>
-
-                    {/* Company Links */}
-                    <div>
-                        <h4 className="font-semibold text-sm sm:text-base mb-3 sm:mb-4">Company</h4>
-                        <ul className="space-y-2">
-                            {links.company.map((link) => (
-                                <li key={link.name}>
-                                    <Link to={link.path} className="text-gray-400 hover:text-primary-400 transition-colors text-sm">
-                                        {link.name}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
+                        <div className="mt-8 space-y-3">
+                            <a href="mailto:support@grab.com" className="flex items-center gap-3 text-slate-400 hover:text-white text-sm transition-colors">
+                                <div className="w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center">
+                                    <Mail size={14} />
+                                </div>
+                                support@grab.com
+                            </a>
+                            <a href="tel:+911800123456" className="flex items-center gap-3 text-slate-400 hover:text-white text-sm transition-colors">
+                                <div className="w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center">
+                                    <Phone size={14} />
+                                </div>
+                                1800-123-4567
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
 
             {/* Bottom Bar */}
-            <div className="border-t border-gray-800">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
-                    <div className="flex flex-col sm:flex-row justify-between items-center gap-3 text-center sm:text-left">
-                        <p className="text-gray-500 text-xs sm:text-sm">
-                            © {new Date().getFullYear()} Grab. All rights reserved.
-                        </p>
-                        <div className="flex flex-wrap justify-center gap-4 sm:gap-6 text-xs sm:text-sm">
-                            <a href="#" className="text-gray-400 hover:text-white transition-colors">Privacy</a>
-                            <a href="#" className="text-gray-400 hover:text-white transition-colors">Terms</a>
-                            <a href="#" className="text-gray-400 hover:text-white transition-colors">Cookies</a>
-                        </div>
+            <div className="border-t border-slate-900 bg-black/20">
+                <div className="max-w-7xl mx-auto px-6 py-6 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <p className="text-slate-500 text-xs sm:text-sm font-medium">
+                        © {new Date().getFullYear()} Grab Inc. All rights reserved. Mumbai, India.
+                    </p>
+                    <div className="flex gap-6 text-xs sm:text-sm font-medium">
+                        {links.legal.map((link) => (
+                            <Link key={link.name} to={link.path} className="text-slate-500 hover:text-white transition-colors">
+                                {link.name}
+                            </Link>
+                        ))}
                     </div>
                 </div>
             </div>

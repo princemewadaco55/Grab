@@ -4,6 +4,7 @@ import { ChevronRight, ArrowUpDown, Search, Filter, X, Check, Star } from 'lucid
 import { supabase } from '../supabase';
 import type { Product } from '../types';
 import { useCart } from '../hooks/useCart';
+import { useCartAnimation } from '../context/CartAnimationContext';
 import { useToast } from '../hooks/useToast';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -14,9 +15,10 @@ export default function SearchPage() {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const query = searchParams.get('q') || '';
+    const categoryParam = searchParams.get('category');
 
     // Filter States
-    const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+    const [selectedCategories, setSelectedCategories] = useState<string[]>(categoryParam ? [categoryParam] : []);
     const [priceRange, setPriceRange] = useState<{ min: number; max: number }>({ min: 0, max: 100000 });
     const [minRating, setMinRating] = useState<number>(0);
     const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -35,9 +37,16 @@ export default function SearchPage() {
     }, [priceRange]);
 
     const { addToCart, itemCount } = useCart();
+    const { flyToCart } = useCartAnimation();
     const { toasts, addToast, removeToast } = useToast();
 
     const categories = ['Electronics', 'Fashion', 'Home', 'Beauty', 'Sports'];
+
+    useEffect(() => {
+        if (categoryParam) {
+            setSelectedCategories([categoryParam]);
+        }
+    }, [categoryParam]);
 
     useEffect(() => {
         loadData();
@@ -118,10 +127,19 @@ export default function SearchPage() {
         }
     };
 
-    const handleAddToCart = (product: Product) => {
+    const handleAddToCart = (e: React.MouseEvent, product: Product) => {
+        // Trigger Fly Animation
+        const target = e.currentTarget as HTMLElement;
+        const card = target.closest('.group');
+        const img = card?.querySelector('img');
+
+        if (img) {
+            const rect = img.getBoundingClientRect();
+            flyToCart(rect, product.image);
+        }
+
         addToCart(product);
         addToast('Added to cart!', 'success');
-        navigate('/cart');
     };
 
     const handleCategoryChange = (category: string) => {

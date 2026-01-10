@@ -62,13 +62,12 @@ export default function WishlistPage() {
     const handleAddToCart = (product: Product) => {
         addToCart(product);
         addToast('Added to cart!', 'success');
-        navigate('/checkout');
     };
 
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50">
-                <Loader2 className="w-8 h-8 text-primary-600 animate-spin" />
+                <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
             </div>
         );
     }
@@ -89,19 +88,19 @@ export default function WishlistPage() {
 
                     {items.length === 0 ? (
                         <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-12 text-center max-w-2xl mx-auto">
-                            <div className="w-20 h-20 bg-rose-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                                <Heart className="w-10 h-10 text-rose-500 fill-current" />
+                            <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <Heart className="w-10 h-10 text-red-500 fill-current" />
                             </div>
                             <h2 className="text-xl font-bold text-gray-900 mb-2">Your wishlist is empty</h2>
                             <p className="text-gray-500 mb-8 max-w-sm mx-auto">Looks like you haven't saved any items yet. Start exploring and save your favorites!</p>
-                            <Link to="/" className="inline-flex items-center gap-2 px-8 py-3 bg-primary-600 text-white font-semibold rounded-xl hover:bg-primary-700 transition-all hover:scale-105 active:scale-95 shadow-lg shadow-primary-600/20">
+                            <Link to="/" className="inline-flex items-center gap-2 px-8 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition-all hover:scale-105 active:scale-95 shadow-lg shadow-blue-600/20">
                                 Explore Products <ArrowRight className="w-5 h-5" />
                             </Link>
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                             {items.map(({ id, product }) => (
-                                <div key={id} className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:shadow-primary-900/5 transition-all duration-300 group flex flex-col">
+                                <div key={id} className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:shadow-blue-900/5 transition-all duration-300 group flex flex-col">
                                     <div className="relative aspect-[4/3] overflow-hidden rounded-t-2xl bg-gray-100">
                                         <Link to={`/product/${product.id}`}>
                                             <img
@@ -112,7 +111,7 @@ export default function WishlistPage() {
                                         </Link>
                                         <button
                                             onClick={() => handleRemove(id)}
-                                            className="absolute top-3 right-3 p-2 bg-white/90 backdrop-blur-sm rounded-full text-rose-500 hover:bg-rose-50 transition-colors shadow-sm opacity-0 group-hover:opacity-100"
+                                            className="absolute top-3 right-3 p-2 bg-white/90 backdrop-blur-sm rounded-full text-red-500 hover:bg-red-50 transition-colors shadow-sm"
                                             title="Remove"
                                         >
                                             <Trash2 className="w-4 h-4" />
@@ -132,7 +131,7 @@ export default function WishlistPage() {
                                         </div>
 
                                         <Link to={`/product/${product.id}`} className="block mb-2">
-                                            <h3 className="font-bold text-gray-900 line-clamp-1 hover:text-primary-600 transition-colors">
+                                            <h3 className="font-bold text-gray-900 line-clamp-1 hover:text-blue-600 transition-colors">
                                                 {product.name}
                                             </h3>
                                             <p className="text-sm text-gray-500 line-clamp-1">{product.description}</p>
@@ -151,7 +150,7 @@ export default function WishlistPage() {
                                             </div>
                                             <button
                                                 onClick={() => handleAddToCart(product)}
-                                                className="px-4 py-2 bg-gray-900 text-white rounded-lg text-sm font-medium hover:bg-primary-600 transition-colors flex items-center gap-2"
+                                                className="px-4 py-2 bg-gray-900 text-white rounded-lg text-sm font-medium hover:bg-blue-600 transition-colors flex items-center gap-2"
                                             >
                                                 <ShoppingCart className="w-4 h-4" />
                                                 Add

@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
-import { Heart, ShoppingCart, Star } from 'lucide-react';
+import { Heart, ShoppingBag, Star, Eye } from 'lucide-react';
 import type { Product } from '../types';
 
 interface ProductCardProps {
     product: Product;
     isWishlisted?: boolean;
     onWishlistToggle?: (productId: string) => void;
-    onAddToCart?: (product: Product) => void;
+    onAddToCart?: (e: React.MouseEvent, product: Product) => void;
+    onQuickView?: (product: Product) => void;
 }
 
 export default function ProductCard({
@@ -14,97 +15,118 @@ export default function ProductCard({
     isWishlisted = false,
     onWishlistToggle,
     onAddToCart,
+    onQuickView,
 }: ProductCardProps) {
     const discountedPrice = product.discount
         ? product.price * (1 - product.discount / 100)
         : product.price;
 
-    const savings = product.price - discountedPrice;
-
     return (
-        <div className="bg-white rounded-2xl overflow-hidden group border border-gray-100 transition-all duration-200 hover:shadow-xl hover:border-primary-200 hover:-translate-y-1">
-            {/* Image */}
-            <div className="relative aspect-square bg-gray-50 overflow-hidden">
-                <Link to={`/product/${product.id}`}>
+        <div className="group relative bg-white rounded-3xl overflow-hidden hover:shadow-2xl hover:shadow-blue-900/10 transition-all duration-500 hover:-translate-y-2 h-full flex flex-col border border-gray-300">
+            {/* Image Container */}
+            <div className="relative aspect-[4/5] overflow-hidden bg-slate-100">
+                <Link to={`/product/${product.id}`} className="block w-full h-full">
                     <img
-                        src={product.image || 'https://via.placeholder.com/300'}
+                        src={product.image || ''}
                         alt={product.name}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="w-full h-full object-cover object-center transform group-hover:scale-110 transition-transform duration-700 ease-in-out"
                     />
+                    {/* Overlay */}
+                    <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 </Link>
 
-                {/* Discount Badge - Rounded to match design */}
-                {product.discount && product.discount > 0 && (
-                    <div className="absolute top-3 left-3 px-2.5 py-1 bg-red-500 text-white text-xs font-bold rounded-lg shadow-md">
-                        {product.discount}% OFF
-                    </div>
-                )}
+                {/* Badges */}
+                <div className="absolute top-4 left-4 flex flex-col gap-2 z-10">
+                    {product.discount && product.discount > 0 && (
+                        <div className="bg-white/90 backdrop-blur-md text-red-600 text-[11px] font-black px-3 py-1.5 rounded-full shadow-sm tracking-wider uppercase">
+                            {product.discount}% OFF
+                        </div>
+                    )}
+                </div>
 
-                {/* Wishlist Button */}
-                <button
-                    onClick={() => onWishlistToggle?.(product.id)}
-                    className={`absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center transition-all shadow-lg ${isWishlisted
-                            ? 'bg-red-500 text-white scale-110'
-                            : 'bg-white text-gray-400 hover:text-red-500 hover:scale-110'
-                        }`}
-                    title={isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
-                >
-                    <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
-                </button>
+                {/* Floating Actions */}
+                <div className="absolute top-4 right-4 flex flex-col gap-2 z-10 translate-x-12 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-300 ease-out">
+                    {/* Wishlist */}
+                    <button
+                        onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            onWishlistToggle?.(product.id);
+                        }}
+                        className={`
+                            p-3 rounded-full shadow-lg backdrop-blur-md transition-all duration-300
+                            ${isWishlisted
+                                ? 'bg-rose-500 text-white'
+                                : 'bg-white/90 text-slate-500 hover:text-white hover:bg-rose-500'}
+                        `}
+                        title="Add to Wishlist"
+                    >
+                        <Heart size={18} className={isWishlisted ? 'fill-current' : ''} />
+                    </button>
+
+                    {/* Quick View */}
+                    <button
+                        onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            onQuickView?.(product);
+                        }}
+                        className="p-3 rounded-full bg-white/90 shadow-lg backdrop-blur-md text-slate-500 hover:text-white hover:bg-blue-600 transition-all duration-300 delay-75"
+                        title="Quick View"
+                    >
+                        <Eye size={18} />
+                    </button>
+                </div>
+
+                {/* 'Quick Add' Overlay Button (Mobile Friendly or specific interaction) */}
+                <div className="absolute bottom-4 left-4 right-4 translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 ease-out z-10">
+                    <button
+                        onClick={(e) => {
+                            e.preventDefault();
+                            onAddToCart?.(e, product);
+                        }}
+                        className="w-full bg-white/95 backdrop-blur-xl text-slate-900 font-bold py-3.5 rounded-2xl shadow-xl flex items-center justify-center gap-2 hover:bg-blue-600 hover:text-white transition-all duration-300"
+                    >
+                        <ShoppingBag size={18} />
+                        Add to Cart
+                    </button>
+                </div>
             </div>
 
-            {/* Content - More padding */}
-            <div className="p-4 sm:p-5">
-                {/* Category */}
-                <p className="text-xs font-semibold text-primary-600 uppercase tracking-wider mb-2">
-                    {product.category}
-                </p>
+            {/* Content */}
+            <div className="p-5 flex flex-col flex-1 gap-3 relative bg-white">
+                {/* Brand / Category & Rating Row */}
+                <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-blue-600 uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-md">
+                        {product.category}
+                    </span>
 
-                {/* Name */}
-                <Link to={`/product/${product.id}`}>
-                    <h3 className="font-semibold text-gray-900 text-sm sm:text-base leading-snug line-clamp-2 hover:text-primary-600 transition-colors min-h-[2.75rem] sm:min-h-[3rem] mb-3">
+                    {product.rating && (
+                        <div className="flex items-center gap-1 text-amber-500">
+                            <Star size={14} className="fill-current" />
+                            <span className="text-xs font-bold text-slate-700">{product.rating.toFixed(1)}</span>
+                        </div>
+                    )}
+                </div>
+
+                {/* Title */}
+                <Link to={`/product/${product.id}`} className="group/title">
+                    <h3 className="text-slate-800 font-bold text-lg leading-snug group-hover/title:text-blue-600 transition-colors line-clamp-2">
                         {product.name}
                     </h3>
                 </Link>
 
-                {/* Rating */}
-                {product.rating && (
-                    <div className="flex items-center gap-2 mb-3">
-                        <div className="flex items-center gap-1 px-2 py-1 bg-green-50 border border-green-200 rounded-lg">
-                            <Star className="w-3.5 h-3.5 fill-green-600 text-green-600" />
-                            <span className="text-xs font-bold text-green-700">{product.rating.toFixed(1)}</span>
-                        </div>
-                        <span className="text-xs text-gray-400">({Math.floor(Math.random() * 500) + 50} reviews)</span>
-                    </div>
-                )}
-
-                {/* Price */}
-                <div className="mb-4">
-                    <div className="flex items-baseline gap-2 flex-wrap">
-                        <span className="text-lg sm:text-xl font-bold text-gray-900">
-                            ₹{discountedPrice.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                {/* Price Section */}
+                <div className="mt-auto pt-2 flex items-baseline gap-3">
+                    <span className="text-xl font-black text-slate-900 tracking-tight">
+                        ₹{discountedPrice.toLocaleString('en-IN')}
+                    </span>
+                    {product.discount && product.discount > 0 && (
+                        <span className="text-sm text-slate-400 line-through font-medium Decoration-2 decoration-red-400/50">
+                            ₹{product.price.toLocaleString('en-IN')}
                         </span>
-                        {product.discount && product.discount > 0 && (
-                            <span className="text-sm text-gray-400 line-through">
-                                ₹{product.price.toLocaleString('en-IN')}
-                            </span>
-                        )}
-                    </div>
-                    {savings > 0 && (
-                        <p className="text-xs font-semibold text-green-600 mt-1">
-                            You save ₹{savings.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
-                        </p>
                     )}
                 </div>
-
-                {/* Add to Cart Button */}
-                <button
-                    onClick={() => onAddToCart?.(product)}
-                    className="w-full py-3 bg-gradient-to-r from-accent-500 to-accent-600 text-white text-sm font-bold rounded-xl hover:from-accent-600 hover:to-accent-700 transition-all flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
-                >
-                    <ShoppingCart className="w-4 h-4" />
-                    Add to Cart
-                </button>
             </div>
         </div>
     );

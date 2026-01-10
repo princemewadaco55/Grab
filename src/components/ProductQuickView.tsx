@@ -5,7 +5,9 @@ interface ProductQuickViewProps {
     product: Product | null;
     isOpen: boolean;
     onClose: () => void;
-    onAddToCart: (product: Product) => void;
+    onAddToCart: (e: React.MouseEvent, product: Product) => void;
+    isWishlisted?: boolean;
+    onWishlistToggle?: (productId: string) => void;
 }
 
 export default function ProductQuickView({
@@ -13,6 +15,8 @@ export default function ProductQuickView({
     isOpen,
     onClose,
     onAddToCart,
+    isWishlisted,
+    onWishlistToggle,
 }: ProductQuickViewProps) {
     if (!product || !isOpen) return null;
 
@@ -24,12 +28,12 @@ export default function ProductQuickView({
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             {/* Backdrop */}
             <div
-                className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm animate-fade-in"
+                className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity"
                 onClick={onClose}
             ></div>
 
             {/* Modal Content */}
-            <div className="relative w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl animate-scale-in flex flex-col md:flex-row">
+            <div className="relative w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl flex flex-col md:flex-row transform transition-all scale-100 opacity-100">
                 {/* Close Button */}
                 <button
                     onClick={onClose}
@@ -39,23 +43,23 @@ export default function ProductQuickView({
                 </button>
 
                 {/* Left Side: Image */}
-                <div className="relative h-64 w-full bg-gray-50 md:h-auto md:w-1/2">
+                <div className="relative h-64 w-full bg-gray-50 md:h-auto md:w-1/2 flex items-center justify-center">
                     <img
                         src={product.image || 'https://via.placeholder.com/600x600?text=Product'}
                         alt={product.name}
-                        className="h-full w-full object-contain p-8"
+                        className="max-h-full max-w-full object-contain p-8"
                     />
                     {product.discount && (
-                        <div className="absolute left-6 top-6 rounded-full bg-accent-500 px-4 py-2 text-xs font-black text-white shadow-lg">
+                        <div className="absolute left-6 top-6 rounded-full bg-orange-500 px-4 py-2 text-xs font-black text-white shadow-lg">
                             {product.discount}% OFF
                         </div>
                     )}
                 </div>
 
                 {/* Right Side: Details */}
-                <div className="flex w-full flex-col p-8 md:w-1/2">
+                <div className="flex w-full flex-col p-8 md:w-1/2 bg-white">
                     <div className="mb-6">
-                        <p className="mb-2 text-xs font-black uppercase tracking-widest text-primary-500">
+                        <p className="mb-2 text-xs font-black uppercase tracking-widest text-blue-500">
                             {product.category}
                         </p>
                         <h2 className="mb-4 text-3xl font-black text-gray-900 leading-tight">
@@ -89,28 +93,36 @@ export default function ProductQuickView({
 
                     <div className="mb-8 flex items-baseline gap-4">
                         <span className="text-4xl font-black text-gray-900">
-                            ₹{discountedPrice.toFixed(2)}
+                            ₹{discountedPrice.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
                         </span>
                         {product.discount && (
                             <span className="text-xl font-medium text-gray-400 line-through">
-                                ₹{product.price.toFixed(2)}
+                                ₹{product.price.toLocaleString('en-IN')}
                             </span>
                         )}
                     </div>
 
                     <div className="mt-auto flex gap-4">
                         <button
-                            onClick={() => {
-                                onAddToCart(product);
+                            onClick={(e) => {
+                                onAddToCart(e, product);
                                 onClose();
                             }}
-                            className="btn-ripple flex flex-1 items-center justify-center gap-3 rounded-2xl bg-primary-600 py-4 text-sm font-black text-white shadow-xl transition-all hover:bg-primary-700 active:scale-95"
+                            className="flex flex-1 items-center justify-center gap-3 rounded-2xl bg-blue-600 py-4 text-sm font-black text-white shadow-xl transition-all hover:bg-blue-700 active:scale-95"
                         >
                             <ShoppingCart size={20} />
                             <span>ADD TO CART</span>
                         </button>
-                        <button className="rounded-2xl border-2 border-gray-100 p-4 text-gray-400 transition-all hover:border-red-100 hover:text-red-500 active:scale-95">
-                            <Heart size={24} />
+                        <button
+                            onClick={() => {
+                                onWishlistToggle?.(product.id);
+                            }}
+                            className={`rounded-2xl border-2 p-4 transition-all active:scale-95 ${isWishlisted
+                                ? 'border-red-100 bg-red-50 text-red-500'
+                                : 'border-gray-100 text-gray-400 hover:border-red-100 hover:text-red-500'
+                                }`}
+                        >
+                            <Heart size={24} className={isWishlisted ? 'fill-current' : ''} />
                         </button>
                     </div>
                 </div>
